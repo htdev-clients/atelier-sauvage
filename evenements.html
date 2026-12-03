@@ -83,7 +83,8 @@ i18n_key: events
         {% if event.gallery.size > 0 %}
         <div class="gallery grid grid-cols-2 md:grid-cols-5 gap-3">
           {% for photo in event.gallery %}
-          <div class="aspect-square overflow-hidden rounded-sm">
+          <a href="/assets/img/events/{{ event.slug }}/1400/{{ photo.name }}-1400.webp" data-lightbox
+             class="block aspect-square overflow-hidden rounded-sm">
             <img src="/assets/img/events/{{ event.slug }}/480/{{ photo.name }}-480.webp"
                  srcset="/assets/img/events/{{ event.slug }}/480/{{ photo.name }}-480.webp 480w,
                          /assets/img/events/{{ event.slug }}/800/{{ photo.name }}-800.webp 800w"
@@ -91,7 +92,8 @@ i18n_key: events
                  alt="{{ photo.alt | default: e.gallery_alt }}"
                  class="w-full h-full object-cover cursor-zoom-in hover:scale-105 transition-transform duration-500 ease-in-out"
                  loading="lazy" decoding="async">
-          </div>
+            <span class="sr-only"> ({{ t.lightbox.open }})</span>
+          </a>
           {% endfor %}
         </div>
         {% endif %}

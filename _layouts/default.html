@@ -67,6 +67,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Lightbox buttons: the dark focus outline above would vanish on its black background, and the top
+       buttons touch the screen's edge, so the outline is white and drawn inside the button */
+    .pswp button:focus-visible {
+      outline-color: #fff;
+      outline-offset: -4px;
+    }
+
     /* Catalog lightbox caption */
     .pswp__custom-caption {
       position: absolute;
@@ -168,6 +175,9 @@
 
   {% include cookie-consent.html %}
 
+  {% comment %}Texts of the photo lightbox in the page's language (buttons, error, the viewer's name), read by
+  assets/js/lightbox.js.{% endcomment %}
+  <script type="application/json" id="lightbox-i18n">{{ t.lightbox | jsonify }}</script>
   <script type="module" src="/assets/js/lightbox.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/instagram-integration.js" defer></script>

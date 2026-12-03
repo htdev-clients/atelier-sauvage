@@ -1,20 +1,43 @@
 import PhotoSwipe from '/assets/js/photoswipe.esm.min.js';
 
+// Texts in the page's language, rendered by _layouts/default.html from _data/translations.yml (lightbox).
+const readTexts = () => {
+  try {
+    return JSON.parse(document.getElementById('lightbox-i18n')?.textContent || '{}');
+  } catch {
+    return {};
+  }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+  const texts = readTexts();
+  // PhotoSwipe's own English texts stay wherever a translation is missing.
+  const textOptions = Object.fromEntries(
+    [['closeTitle', texts.close], ['zoomTitle', texts.zoom], ['arrowPrevTitle', texts.previous],
+      ['arrowNextTitle', texts.next], ['errorMsg', texts.error]].filter(([, text]) => text)
+  );
+
+  // Every photo that opens large is a link to its large copy, with data-lightbox ("catalog" on catalogue
+  // cards): Tab reaches it, Enter or a click opens the lightbox, and without JavaScript the link opens the
+  // photo itself. Clicks with a modifier key (new tab, download) are left to the browser.
+  let opening = false;
   document.addEventListener('click', (e) => {
-    const img = e.target;
-    if (img.tagName !== 'IMG' || !img.closest('.gallery')) return;
-
-    const isCatalog = img.src.includes('/catalog/') || img.hasAttribute('data-image-count');
-    const isEvent = img.src.includes('/events/');
-
-    if (isCatalog) {
-      openCatalogLightbox(img);
-    } else if (isEvent) {
-      openGroupLightbox(img, img.closest('.gallery'));
-    } else {
-      openInteriorLightbox(img);
-    }
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest?.('a[data-lightbox]');
+    const img = link?.querySelector('img');
+    if (!img) return;
+    e.preventDefault();
+    // A second click, or a held Enter, while the catalogue opener is still reading photo sizes. Once
+    // PhotoSwipe is open it covers the page and holds the focus, so no click reaches a link.
+    if (opening) return;
+    opening = true;
+    (async () => {
+      if (link.dataset.lightbox === 'catalog') {
+        await openCatalogLightbox(img, link);
+      } else {
+        openGroupLightbox(img, link);
+      }
+    })().finally(() => { opening = false; });
   });
 
   // --- HELPERS ---
@@ -30,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const sortGalleryImgs = (section) =>
-    Array.from(section.querySelectorAll('img'))
+    Array.from(section.querySelectorAll('a[data-lightbox] img'))
       .map((image) => ({ image, rect: image.getBoundingClientRect() }))
       .sort((a, b) => {
         const diffY = a.rect.top - b.rect.top;
@@ -77,17 +100,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- OPENERS ---
 
-  const openInteriorLightbox = (img) => {
-    const imgs = sortGalleryImgs(img.closest('.gallery'));
-    openPswp(imgs.map(imgToSlide), Math.max(0, imgs.indexOf(img)), false, { top: 0, bottom: 0, left: 0, right: 0 });
+  // Interior and event photos: every photo of the same .gallery, in the order they show on screen.
+  const openGroupLightbox = (img, link) => {
+    const imgs = sortGalleryImgs(link.closest('.gallery') || link);
+    openPswp({
+      slides: imgs.map(imgToSlide),
+      index: Math.max(0, imgs.indexOf(img)),
+      opener: link,
+      padding: { top: 0, bottom: 0, left: 0, right: 0 },
+    });
   };
 
-  const openGroupLightbox = (img, section) => {
-    const imgs = sortGalleryImgs(section);
-    openPswp(imgs.map(imgToSlide), Math.max(0, imgs.indexOf(img)), false, { top: 0, bottom: 0, left: 0, right: 0 });
-  };
-
-  const openCatalogLightbox = async (img) => {
+  const openCatalogLightbox = async (img, link) => {
     const itemNumber = img.dataset.itemNumber;
     const count = parseInt(img.dataset.imageCount || 1);
 
@@ -146,12 +170,13 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    openPswp(slides, 0, true, null, true);
+    openPswp({ slides, index: 0, opener: link, hasCaption: true, roundedCorners: true });
   };
 
   // --- PHOTOSWIPE ---
 
-  const openPswp = (slides, index, hasCaption = false, padding = null, roundedCorners = false) => {
+  // opener: the link that opened the lightbox; focus goes back to it on close.
+  const openPswp = ({ slides, index, opener, hasCaption = false, padding = null, roundedCorners = false }) => {
     const defaultPadding = { top: 16, bottom: hasCaption ? 48 : 16, left: 16, right: 16 };
     const pswp = new PhotoSwipe({
       dataSource: slides,
@@ -160,6 +185,9 @@ document.addEventListener('DOMContentLoaded', () => {
       spacing: 0.12,
       pinchToClose: false,
       padding: padding || defaultPadding,
+      ...textOptions,
+      // Focus goes back to the link below, after the page is put back in place, without scrolling.
+      returnFocus: false,
     });
 
     pswp.on('beforeOpen', () => {
@@ -180,6 +208,12 @@ document.addEventListener('DOMContentLoaded', () => {
       window.scrollTo(0, scrollY);
       setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 10);
     });
+    pswp.on('destroy', () => {
+      // PhotoSwipe moved focus into the viewer when it opened: give it back to the photo's link (unless
+      // something else on the page has taken it since).
+      const active = document.activeElement;
+      if (!active || active === document.body || pswp.element?.contains(active)) opener?.focus({ preventScroll: true });
+    });
 
     if (hasCaption) {
       pswp.on('uiRegister', () => {
@@ -199,6 +233,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     pswp.init();
+    // pswp.element exists only after init(). It is a dialog: give it a name (axe: aria-dialog-name), and say it
+    // is modal, since PhotoSwipe keeps the focus inside it.
+    if (texts.viewer) pswp.element.setAttribute('aria-label', texts.viewer);
+    pswp.element.setAttribute('aria-modal', 'true');
     if (roundedCorners) pswp.element.classList.add('pswp--rounded');
   };
 });

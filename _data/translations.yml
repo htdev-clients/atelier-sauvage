@@ -117,6 +117,10 @@ fr:
     close: "Fermer"
     previous: "Précédent"
     next: "Suivant"
+    zoom: "Zoomer"
+    error: "La photo n’a pas pu être chargée."
+    viewer: "Visionneuse de photos"
+    open: "agrandir la photo"
 
 en:
   locale: "en_GB"
@@ -232,6 +236,10 @@ en:
     close: "Close"
     previous: "Previous"
     next: "Next"
+    zoom: "Zoom"
+    error: "The photo could not be loaded."
+    viewer: "Photo viewer"
+    open: "enlarge the photo"
 
 nl:
   locale: "nl_BE"
@@ -347,6 +355,10 @@ nl:
     close: "Sluiten"
     previous: "Vorige"
     next: "Volgende"
+    zoom: "Zoomen"
+    error: "De foto kon niet worden geladen."
+    viewer: "Fotoviewer"
+    open: "foto vergroten"
 
 de:
   locale: "de_DE"
@@ -462,3 +474,7 @@ de:
     close: "Schließen"
     previous: "Zurück"
     next: "Weiter"
+    zoom: "Zoomen"
+    error: "Das Foto konnte nicht geladen werden."
+    viewer: "Fotoansicht"
+    open: "Foto vergrößern"
