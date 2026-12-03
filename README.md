@@ -24,7 +24,7 @@ Item numbers are **text, not integers** — around a quarter of them carry lette
 Product images are served with `srcset` at three sizes (480, 800, 1400px) in WebP format for optimal performance.
 
 ### Image lightbox
-Items with multiple photos display a lightbox with keyboard and swipe navigation. The lightbox is built in vanilla JS with no external dependencies.
+Photos open large in [PhotoSwipe](https://photoswipe.com/) 5.4.4 (keyboard, swipe, pinch-to-zoom). The library files are copied into the repo (`assets/js/photoswipe.esm.min.js`, `assets/css/photoswipe.css`; no npm), and `assets/js/lightbox.js` opens it on a click on any image inside a `.gallery`: a catalogue item shows all its photos (which ones exist comes from `data-image-indices`, set by `_plugins/catalog_generator.rb`), interior and event photos open as a gallery of their section. `lightbox.js` also holds the page still behind the lightbox on iPhone Safari.
 
 ### Catalog automation pipeline
 The owner manages the catalog entirely from Google Sheets and Google Drive — no code required on their end. A GitHub Actions workflow (`workflow_dispatch`, triggered from a Google Sheets Apps Script button) runs a Python script that:
