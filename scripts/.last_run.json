@@ -1,14 +1,9 @@
 {
   "status": "success",
   "total_lots": 309,
-  "new_lots": [
-    "404",
-    "405",
-    "407",
-    "412"
-  ],
+  "new_lots": [],
   "removed_lots": [],
-  "photos_downloaded": 10,
+  "photos_downloaded": 0,
   "photos_added_to_existing": [],
   "orphaned_images_deleted": 0,
   "fields_cleaned": 88,
@@ -18,5 +13,5 @@
   "data_message": "88 champ(s) nettoyé(s) automatiquement.",
   "numbering_warnings": [],
   "numbering_message": "",
-  "timestamp": "2026-11-28T10:29:51.073796+00:00"
+  "timestamp": "2026-12-09T08:51:22.380947+00:00"
 }
