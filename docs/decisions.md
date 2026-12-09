@@ -8,6 +8,22 @@ same traps.
 
 ---
 
+## 2026-12-09
+
+### The hours notice can outlast the temporary hours
+
+**Context.** The 18h closing now ends on Sat 19 December; the shop opens on
+Sundays 13 and 20 December, closes from 24 December to 6 January and reopens
+on Thu 7 January 2027. The notice has to stay up until the reopening, after
+the 18h hours have ended.
+
+**Decision.** `temporary:` takes an optional `notice_until` (defaults to
+`until`). `index.hours_notice.text` may be a list, one paragraph per item. The
+Sundays and the closure are told by the notice only: the footer, the homepage
+hours and the Store JSON-LD keep the weekly hours (14h-17h from 20 December).
+
+---
+
 ## 2026-11-24
 
 ### Temporary opening hours switch on their own dates

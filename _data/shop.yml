@@ -29,11 +29,15 @@ hours:
 # Temporary hours (_plugins/shop_hours.rb). From `from` to `until` inclusive,
 # every day above closes at `closes` and shows `label`; the homepage notice
 # (translations index.hours_notice, which spells out the dates) shows from the
-# deploy until `until`. Both end on their own with the nightly rebuild.
+# deploy until `notice_until` (optional, defaults to `until`). Both end on their
+# own with the nightly rebuild.
 # Delete the block afterwards, or set new dates and notice texts.
-# 2026: one hour later for the end of the year (GBP and Instagram updated by Harold).
+# 2026: one hour later until Sat 19 Dec, open Sundays 13 and 20 Dec, closed
+# 24 Dec to 6 Jan, back to the usual hours on Thu 7 Jan 2027. The Sundays and
+# the closure are told by the notice only; the footer keeps the weekly hours.
 temporary:
   from: 2026-11-26
-  until: 2026-12-31
+  until: 2026-12-19
   closes: "18:00"
   label: "14h – 18h"
+  notice_until: 2027-01-06

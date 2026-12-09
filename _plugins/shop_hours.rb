@@ -4,8 +4,9 @@
 # switch on their own, on the same Belgian date as the events (EventStatus.today;
 # EVENTS_TODAY=YYYY-MM-DD fakes it for local testing).
 #
-# Sets site.data.shop.notice_active, and replaces closes/label of every day in
-# site.data.shop.hours between `from` and `until` inclusive. The footer, the
+# Sets site.data.shop.notice_active (until `notice_until`, or `until` when it is
+# absent), and replaces closes/label of every day in site.data.shop.hours
+# between `from` and `until` inclusive. The footer, the
 # homepage hours and the Store JSON-LD all read those hours, so they follow.
 module Jekyll
   class ShopHours < Generator
@@ -21,7 +22,8 @@ module Jekyll
       from  = EventStatus.to_date(temp['from'])
       till  = EventStatus.to_date(temp['until'])
 
-      shop['notice_active'] = today <= till
+      notice_till = temp['notice_until'] ? EventStatus.to_date(temp['notice_until']) : till
+      shop['notice_active'] = today <= notice_till
       return unless from <= today && today <= till
 
       shop['hours'] = shop['hours'].map do |h|
