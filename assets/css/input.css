@@ -36,6 +36,23 @@
   visibility: visible;
 }
 
+/* Edge boxes for Safari on iOS 26 (added by assets/js/lightbox.js on firstUpdate): Safari takes the colour of the
+   areas behind its bottom bar and around the clock from them, so both stay the viewer's colour whatever lies behind
+   the page's edges. Every number is needed (HTDev PhotoSwipe playbook, "Hold the page still"). */
+@supports (-webkit-touch-callout: none) {  /* iPhone and iPad browsers only */
+  .pswp__edge {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 100;                /* above PhotoSwipe's buttons and the caption (z-index 10) */
+    height: 12px;                /* Safari ignores boxes of 10px or less */
+    background: var(--pswp-bg);  /* the backdrop's colour (#000, assets/css/photoswipe.css) */
+    pointer-events: none;
+  }
+  .pswp__edge--top { top: -7px; }        /* 5px inside the viewer: Safari looks 4px in from the edge */
+  .pswp__edge--bottom { bottom: -7px; }
+}
+
 /* PLAYFAIR DISPLAY */
 @font-face {
   font-family: 'Playfair Display';

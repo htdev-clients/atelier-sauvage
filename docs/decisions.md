@@ -8,6 +8,45 @@ same traps.
 
 ---
 
+## 2026-12-10
+
+### Lightbox: edge boxes for Safari on iOS 26
+
+**Context.** With the page held still behind the lightbox (body `position: fixed`,
+kept for Firefox and the shrinking bar), Safari on iOS 26 paints the area behind
+its bottom bar and the clock's area in a colour it picks itself when the viewer
+appears, while PhotoSwipe's backdrop is still transparent, and keeps it until the
+viewer closes. On this site every photo tried opened that way in the iPhone
+simulator (iOS 26.3.1): the clock's area in the scrolled navbar's cream
+(`#faf9f6`) and a band behind Safari's bar, light grey over the page or dark grey
+`#181818` when the footer is under the photo. `/evenements/` and `/catalogue/`
+wrap their content in `main.bg-stone-50`, a block with its own background; the
+homepage has none under its photos and shows the band all the same (not the
+hidden mobile-menu panel, fixed and cream: a copy without it still did; cause not
+pinned down).
+
+**Decision.** `lightbox.js` adds two empty boxes (`.pswp__edge`, `aria-hidden`)
+to the viewer on `firstUpdate`, across its top and bottom in the backdrop's
+colour (`var(--pswp-bg)`, `#000`); styles in `assets/css/input.css`, inside
+`@supports (-webkit-touch-callout: none)`, so only iPhone and iPad browsers draw
+them. Safari then takes black for both areas, every time. The hold and
+`bgOpacity: 1` stay as they were. Cost: a 5 px black edge over a photo that fills
+the viewer's height (zoomed in). Every size and offset comes from HTDev's
+PhotoSwipe playbook ("Hold the page still"), where the cause was measured.
+
+Checked in the simulator before and after on a local build: `/evenements/` first
+La Choza photo after 3 swipes (zoomed in, 3 s later, closed, on its side), last La
+Choza photo after 4 swipes (footer under it), homepage "Gravure sur bois" card
+(caption whole). Page back at the same scroll position after closing. Desktop
+Chromium and WebKit, and WebKit iPhone emulation: the boxes are in the page with
+no style, screenshots identical to before, axe finds nothing in the viewer.
+
+Rebuilding `style.css` for this also dropped the classes of the old hand-made
+lightbox (`_includes/lightbox.html`, removed in `01a7197` without a CSS rebuild);
+nothing uses them any more.
+
+---
+
 ## 2026-12-09
 
 ### The hours notice can outlast the temporary hours

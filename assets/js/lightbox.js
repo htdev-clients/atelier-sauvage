@@ -232,6 +232,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Safari on iOS 26 paints the areas behind its bottom bar and around the clock in a colour it picks itself, at
+    // the moment the viewer appears, while the backdrop is still fading in: with the page held, a block with its own
+    // background colour behind the screen's edge gave that band its colour until the viewer closed. Two boxes in the
+    // backdrop's colour across the viewer's top and bottom make Safari take the viewer's colour every time. Styles:
+    // .pswp__edge in assets/css/input.css (iPhone and iPad browsers only). firstUpdate runs inside init(), once
+    // pswp.element is in the page; the boxes go away with the viewer.
+    pswp.on('firstUpdate', () => {
+      for (const side of ['top', 'bottom']) {
+        const edge = document.createElement('div');
+        edge.className = `pswp__edge pswp__edge--${side}`;
+        edge.setAttribute('aria-hidden', 'true');
+        pswp.element.append(edge);
+      }
+    });
+
     pswp.init();
     // pswp.element exists only after init(). It is a dialog: give it a name (axe: aria-dialog-name), and say it
     // is modal, since PhotoSwipe keeps the focus inside it.
