@@ -83,7 +83,8 @@ i18n_key: events
         {% if event.gallery.size > 0 %}
         <div class="gallery grid grid-cols-2 md:grid-cols-5 gap-3">
           {% for photo in event.gallery %}
-          <a href="/assets/img/events/{{ event.slug }}/1400/{{ photo.name }}-1400.webp" data-lightbox
+          {% capture large %}/assets/img/events/{{ event.slug }}/1400/{{ photo.name }}-1400.webp{% endcapture %}
+          <a href="{{ large }}" data-lightbox data-size="{{ large | photo_size }}"
              class="block aspect-square overflow-hidden rounded-sm">
             {% comment %}1400w is for the lightbox, which shows the largest size listed here. sizes gives the
             squares' real width (page max 1152px, 24px side padding, 12px gaps; 5 columns from 768px, 2 below),

@@ -4,6 +4,7 @@
   {% comment %}The photo frame is a link to the large photo: keyboard users reach it and Enter opens the lightbox
   (assets/js/lightbox.js); without JavaScript the link opens the photo itself.{% endcomment %}
   <a href="/assets/img/catalog/1400/{{ include.item.number }}-1400.webp" data-lightbox="catalog"
+     data-size="{{ include.item.size }}"
      class="block aspect-[3/4] overflow-hidden rounded-sm shadow-sm bg-stone-200 relative">
 
     <img src="/assets/img/catalog/1400/{{ include.item.number }}-1400.webp" srcset="
@@ -14,6 +15,7 @@
       alt="{{ include.item.description | escape }}" data-item-number="{{ include.item.number }}"
       data-image-count="{{ include.item.images | default: 1 }}"
       data-image-indices="{{ include.item.image_indices | join: ',' }}"
+      data-image-sizes="{{ include.item.image_sizes | join: ',' }}"
       class="gallery-item w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105 cursor-zoom-in" />
 
     {% if include.item.images > 1 %}

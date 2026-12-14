@@ -55,7 +55,8 @@
   <div class="gallery">
     {% comment %} cover.ratio (width / height) overrides the default 4:5 crop. Each photo frame is a link to the
        large photo (keyboard, and no JavaScript), opened in the lightbox by assets/js/lightbox.js. {% endcomment %}
-    <a href="/assets/img/events/{{ event.slug }}/1400/{{ event.cover.name }}-1400.webp" data-lightbox
+    {% capture large %}/assets/img/events/{{ event.slug }}/1400/{{ event.cover.name }}-1400.webp{% endcapture %}
+    <a href="{{ large }}" data-lightbox data-size="{{ large | photo_size }}"
        class="block relative overflow-hidden rounded-sm shadow-2xl{% unless event.cover.ratio %} aspect-[4/5]{% endunless %}"{% if event.cover.ratio %} style="aspect-ratio: {{ event.cover.ratio }};"{% endif %}>
       <img src="/assets/img/events/{{ event.slug }}/800/{{ event.cover.name }}-800.webp"
            srcset="/assets/img/events/{{ event.slug }}/480/{{ event.cover.name }}-480.webp 480w,
@@ -75,7 +76,8 @@
     <div class="flex gap-3 mt-3">
       {% for photo in event.photos %}
       {% assign ratio = photo.ratio | default: 1 %}
-      <a href="/assets/img/events/{{ event.slug }}/1400/{{ photo.name }}-1400.webp" data-lightbox
+      {% capture large %}/assets/img/events/{{ event.slug }}/1400/{{ photo.name }}-1400.webp{% endcapture %}
+      <a href="{{ large }}" data-lightbox data-size="{{ large | photo_size }}"
          class="block overflow-hidden rounded-sm min-w-0" style="flex: {{ ratio }} 1 0%; aspect-ratio: {{ ratio }};">
         <img src="/assets/img/events/{{ event.slug }}/480/{{ photo.name }}-480.webp"
              srcset="/assets/img/events/{{ event.slug }}/480/{{ photo.name }}-480.webp 480w,

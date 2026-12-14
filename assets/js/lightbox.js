@@ -20,24 +20,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Every photo that opens large is a link to its large copy, with data-lightbox ("catalog" on catalogue
   // cards): Tab reaches it, Enter or a click opens the lightbox, and without JavaScript the link opens the
   // photo itself. Clicks with a modifier key (new tab, download) are left to the browser.
-  let opening = false;
+  let viewerOpen = false;
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = e.target.closest?.('a[data-lightbox]');
     const img = link?.querySelector('img');
     if (!img) return;
     e.preventDefault();
-    // A second click, or a held Enter, while the catalogue opener is still reading photo sizes. Once
-    // PhotoSwipe is open it covers the page and holds the focus, so no click reaches a link.
-    if (opening) return;
-    opening = true;
-    (async () => {
-      if (link.dataset.lightbox === 'catalog') {
-        await openCatalogLightbox(img, link);
-      } else {
-        openGroupLightbox(img, link);
-      }
-    })().finally(() => { opening = false; });
+    // Enter pressed twice: the focus only moves into the viewer once its opening animation has ended, so the second
+    // press still reaches the link. It opened a second viewer, and the page jumped to the top on close.
+    if (viewerOpen) return;
+    if (link.dataset.lightbox === 'catalog') {
+      openCatalogLightbox(img, link);
+    } else {
+      openGroupLightbox(img, link);
+    }
   });
 
   // --- HELPERS ---
@@ -61,42 +58,40 @@ document.addEventListener('DOMContentLoaded', () => {
       })
       .map((p) => p.image);
 
-  // Builds a slide from a DOM img already loaded on the page.
-  const imgToSlide = (image) => {
-    const entries = parseSrcset(image.srcset);
-    const largest = entries[0];
-    const src = largest ? largest.url : image.src;
-
-    let width, height;
-    if (image.naturalWidth > 0 && largest) {
-      width = largest.w;
-      height = Math.round(image.naturalHeight * (largest.w / image.naturalWidth));
-    } else if (image.naturalWidth > 0) {
-      width = image.naturalWidth;
-      height = image.naturalHeight;
-    }
-
-    return {
-      src,
-      srcset: image.srcset || undefined,
-      alt: image.alt,
-      ...(width && height ? { width, height } : {}),
-      msrc: image.src,
-    };
+  // PhotoSwipe needs a photo's size before the photo is there: without one it draws it as wide and as high as the
+  // screen, out of shape. The page carries every size ("1400x1867"), read from the files when the site is built
+  // (_plugins/photo_size.rb). Don't go back to reading them from the thumbnails: they load lazily, so a photo opened
+  // early, or the next ones of its gallery, had none.
+  const parseSize = (text) => {
+    const [w, h] = (text || '').split('x').map(Number);
+    return w > 0 && h > 0 ? { w, h } : null;
   };
 
-  // Fetches an image URL and resolves with its natural dimensions.
-  // Uses a 1s timeout as a safety net; resolves null on failure.
-  const fetchDimensions = (url) =>
-    Promise.race([
-      new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-        img.onerror = () => resolve(null);
-        img.src = url;
-      }),
-      new Promise((resolve) => setTimeout(() => resolve(null), 1000)),
-    ]);
+  // The size of a photo on the page. The thumbnail only serves when the build could not read the file.
+  const sizeOf = (image) =>
+    parseSize(image.closest('a[data-lightbox]').dataset.size)
+    || (image.naturalWidth > 0 ? { w: image.naturalWidth, h: image.naturalHeight } : null);
+
+  // The same shape at the width its srcset gives: some large copies are narrower than that width, and still open as
+  // large as the others.
+  const scaleTo = (width, size) =>
+    size ? { width, height: Math.round(width * (size.h / size.w)) } : {};
+
+  // The copy the page's thumbnail shows: PhotoSwipe puts it up at once, until the large one is in.
+  const thumbnailOf = (image) => image.currentSrc || image.src;
+
+  // Builds a slide from an img on the page, loaded or not.
+  const imgToSlide = (image) => {
+    const size = sizeOf(image);
+    const largest = parseSrcset(image.srcset)[0];
+    return {
+      src: largest ? largest.url : image.src,
+      srcset: image.srcset || undefined,
+      alt: image.alt,
+      ...scaleTo(largest?.w || size?.w, size),
+      msrc: thumbnailOf(image),
+    };
+  };
 
   // --- OPENERS ---
 
@@ -111,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  const openCatalogLightbox = async (img, link) => {
+  const openCatalogLightbox = (img, link) => {
     const itemNumber = img.dataset.itemNumber;
     const count = parseInt(img.dataset.imageCount || 1);
 
@@ -133,44 +128,26 @@ document.addEventListener('DOMContentLoaded', () => {
         `/assets/img/catalog/1400/${itemNumber}${suffix}-1400.webp 1400w`,
       ].join(', ');
 
-    const dimsAt1400 = (naturalW, naturalH) =>
-      naturalW > 0
-        ? { width: 1400, height: Math.round(1400 * (naturalH / naturalW)) }
-        : {};
+    const extraSizes = (img.dataset.imageSizes || '').split(',').map(parseSize);
 
     const firstSlide = {
       src: `/assets/img/catalog/1400/${itemNumber}-1400.webp`,
       srcset: makeSrcset(''),
       alt: img.alt,
       description: img.alt,
-      msrc: img.src,
-      ...dimsAt1400(img.naturalWidth, img.naturalHeight),
+      msrc: thumbnailOf(img),
+      ...scaleTo(1400, sizeOf(img)),
     };
 
-    const slides = [firstSlide];
+    const extraSlides = extraIndices.map((n, i) => ({
+      src: `/assets/img/catalog/1400/${itemNumber}-${n}-1400.webp`,
+      srcset: makeSrcset(`-${n}`),
+      alt: img.alt,
+      description: img.alt,
+      ...scaleTo(1400, extraSizes[i]),
+    }));
 
-    if (extraIndices.length) {
-      // Preload extra images at 480px to read their aspect ratios.
-      // These are likely already cached since they appear as thumbnails on the page.
-      const extraDims = await Promise.all(
-        extraIndices.map((n) =>
-          fetchDimensions(`/assets/img/catalog/480/${itemNumber}-${n}-480.webp`)
-        )
-      );
-
-      extraIndices.forEach((n, i) => {
-        const dim = extraDims[i];
-        slides.push({
-          src: `/assets/img/catalog/1400/${itemNumber}-${n}-1400.webp`,
-          srcset: makeSrcset(`-${n}`),
-          alt: img.alt,
-          description: img.alt,
-          ...(dim ? dimsAt1400(dim.w, dim.h) : {}),
-        });
-      });
-    }
-
-    openPswp({ slides, index: 0, opener: link, hasCaption: true, roundedCorners: true });
+    openPswp({ slides: [firstSlide, ...extraSlides], index: 0, opener: link, hasCaption: true, roundedCorners: true });
   };
 
   // --- PHOTOSWIPE ---
@@ -282,7 +259,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    pswp.on('destroy', () => { viewerOpen = false; });
     pswp.init();
+    viewerOpen = true;
     // pswp.element exists only after init(). It is a dialog: give it a name (axe: aria-dialog-name), and say it
     // is modal, since PhotoSwipe keeps the focus inside it.
     if (texts.viewer) pswp.element.setAttribute('aria-label', texts.viewer);

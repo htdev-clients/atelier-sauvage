@@ -56,6 +56,13 @@ module Jekyll
             #    'image_indices' tells the lightbox which suffixes actually exist.
             row_hash['images'] = 1 + indices.length
             row_hash['image_indices'] = indices
+
+            # 3. The shape of each photo ("1400x1867"), for the lightbox: the main
+            #    one, then the extras in the order of image_indices.
+            row_hash['size'] = PhotoSize.read(File.join(img_dir, "#{number}-1400.webp"))
+            row_hash['image_sizes'] = indices.map do |index|
+              PhotoSize.read(File.join(img_dir, "#{number}-#{index}-1400.webp"))
+            end
             row_hash
             # ----------------------------------
           end.compact # .compact removes all the 'nil' values (the pending items)

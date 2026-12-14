@@ -10,6 +10,50 @@ same traps.
 
 ## 2026-12-14
 
+### Lightbox: photo sizes written in the page at build time
+
+**Context.** `lightbox.js` took each photo's shape from its thumbnail
+(`naturalWidth`), and the shape of an item's extra photos by loading them at
+480 px first, with a 1 s limit. Thumbnails load lazily: a photo tapped too early
+had no size, and PhotoSwipe drew it as wide and as high as the screen, out of
+shape. The same went for the next photos of its gallery and for extra photos on a
+slow connection.
+
+**Decision.** The build reads every large photo's size from the file's header
+(`_plugins/photo_size.rb`, a Liquid filter `photo_size`; `catalog_generator.rb`
+uses the same reader) and writes it in the page: `data-size` on the link,
+`data-image-sizes` for an item's other photos. The script uses those, loads
+nothing before opening, and only falls back on the thumbnail when a size is
+missing. No gem: the reader is forty lines for the two formats the site has, and
+reads the 773 catalogue files in about 10 ms. A file it cannot read gives a
+warning, never a failed build, because the shop's catalogue updates are published
+by the same build.
+
+The photos open at the same size as before: the script keeps the width given in
+`srcset` (1400 or 2000) and takes only the shape from the file, since a few large
+copies are narrower than 1400 px (447 px for one Vincent Solheid photo).
+
+The viewer also starts from the copy the thumbnail already shows (`currentSrc`),
+not the photo's `src`: on catalogue cards that is the 1400 px file, so the viewer
+stayed black until it had arrived. With the large files slowed to 4 s, a
+catalogue photo now shows after 0.03 s instead of 4 s.
+
+**Also fixed: Enter pressed twice opened two viewers**, and the page jumped to
+the top once they were closed. PhotoSwipe moves the focus into the viewer only
+when its opening animation has ended, so the second press still reached the link.
+The click handler now ignores the photo links while a viewer is open.
+
+Checked on a local build: the 3,188 sizes in the pages against the files; photos
+opened before their thumbnails had loaded, with every photo of the viewer walked
+through (WebKit and Chromium): 201 of 201 out of shape before, none after, and
+the same on a build dated 1 December, with an exhibition on (330 of 330, none).
+Simulator (Safari, iOS 26.3.1), images held back: the shopfront fills the whole
+screen before, keeps its shape after.
+
+The shop on the `ecommerce` branch opens photos from product pages with the older
+script: when it is brought up to date, those photos need `data-size` (and
+`data-image-sizes`) too.
+
 ### Lightbox: the photo is fitted again when the opening ends
 
 **Context.** After a scroll down the iPhone browsers' bars are small. PhotoSwipe
@@ -29,16 +73,16 @@ Checked on a local build: 90 headless readings at the three browsers' heights
 whole with the 48 px under it that the caption needs, both bands black, page back
 at the same place; desktop pixel-identical, keyboard path and focus unchanged.
 
-**Found on the way, not fixed: a photo opened before its thumbnail has loaded is
-stretched.** `lightbox.js` takes a photo's shape from its thumbnail on the page
-(`naturalWidth`). Thumbnails load lazily: tapped too early, the size is unknown
-and PhotoSwipe draws the photo as wide and high as the screen (a landscape
-shopfront fills a portrait phone), with nothing to see until the large file is
-in. The same goes for the next photos of a gallery whose thumbnails are not in
-yet, and for an item's extra photos after `fetchDimensions`' 1 s limit. Seen
-headless with slow images, with and without this change; in WebKit on a phone
-screen the homepage's four interior photos have no size for up to a second after
-scrolling to them.
+**Found on the way, fixed the same day (entry above): a photo opened before its
+thumbnail has loaded was stretched.** `lightbox.js` took a photo's shape from
+its thumbnail on the page (`naturalWidth`). Thumbnails load lazily: tapped too
+early, the size was unknown and PhotoSwipe drew the photo as wide and high as
+the screen (a landscape shopfront filled a portrait phone), with nothing to see
+until the large file was in. The same went for the next photos of a gallery
+whose thumbnails were not in yet, and for an item's extra photos after
+`fetchDimensions`' 1 s limit. Seen headless with slow images, with and without
+this change; in WebKit on a phone screen the homepage's four interior photos had
+no size for up to a second after scrolling to them.
 
 ### Lightbox: edge boxes that paint nothing, and a background fade in Chrome on iPhone
 
