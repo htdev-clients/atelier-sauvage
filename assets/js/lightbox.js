@@ -215,6 +215,37 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!active || active === document.body || pswp.element?.contains(active)) opener?.focus({ preventScroll: true });
     });
 
+    // Chrome on iPhone: with the page held, Chrome can leave a band above and under the viewer, in the page's
+    // background colour. Fade that colour to the viewer's and back, with the viewer, in Chrome only (HTDev
+    // PhotoSwipe playbook, "Hold the page still", part 3). Only the style attributes of <html> and <body> change.
+    if (/CriOS\//.test(navigator.userAgent)) {
+      const html = document.documentElement.style;
+      const body = document.body.style;
+      let before = null;
+      const fadeTo = (colours) => {
+        const { element, options } = pswp;
+        // PhotoSwipe sets its duration just before both animation events.
+        const duration = element.style.getPropertyValue('--pswp-transition-duration') || '0ms';
+        html.transition = body.transition = `background-color ${duration} ${options.easing}`;
+        [html.backgroundColor, body.backgroundColor] = colours;
+      };
+      pswp.on('openingAnimationStart', () => {
+        before = {
+          colours: [html.backgroundColor, body.backgroundColor],
+          transitions: [html.transition, body.transition],
+        };
+        const colour = getComputedStyle(pswp.element).getPropertyValue('--pswp-bg').trim() || '#000';
+        fadeTo([colour, colour]);
+      });
+      pswp.on('closingAnimationStart', () => { if (before) fadeTo(before.colours); });
+      pswp.on('destroy', () => {
+        if (!before) return;
+        [html.transition, body.transition] = before.transitions;
+        [html.backgroundColor, body.backgroundColor] = before.colours;
+        before = null;
+      });
+    }
+
     if (hasCaption) {
       pswp.on('uiRegister', () => {
         pswp.ui.registerElement({
@@ -234,10 +265,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Safari on iOS 26 paints the areas behind its bottom bar and around the clock in a colour it picks itself, at
     // the moment the viewer appears, while the backdrop is still fading in: with the page held, a block with its own
-    // background colour behind the screen's edge gave that band its colour until the viewer closed. Two boxes in the
-    // backdrop's colour across the viewer's top and bottom make Safari take the viewer's colour every time. Styles:
-    // .pswp__edge in assets/css/input.css (iPhone and iPad browsers only). firstUpdate runs inside init(), once
-    // pswp.element is in the page; the boxes go away with the viewer.
+    // background colour behind the screen's edge gave that band its colour until the viewer closed. Two boxes that
+    // carry the backdrop's colour in their styles, across the viewer's top and bottom, make Safari take the viewer's
+    // colour every time; they paint nothing. Styles: .pswp__edge in assets/css/input.css (iPhone and iPad browsers
+    // only). firstUpdate runs inside init(), once pswp.element is in the page; the boxes go away with the viewer.
     pswp.on('firstUpdate', () => {
       for (const side of ['top', 'bottom']) {
         const edge = document.createElement('div');

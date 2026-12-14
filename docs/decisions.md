@@ -8,6 +8,41 @@ same traps.
 
 ---
 
+## 2026-12-14
+
+### Lightbox: edge boxes that paint nothing, and a background fade in Chrome on iPhone
+
+**Context.** Two faults of the 2026-12-10 version, seen on Harold's iPhone on
+2026-12-12, on HTDev's test page and another site with the same code (the
+simulator's Safari shows neither). In Firefox and
+Chrome the two edge boxes were painted, and showed as thin black lines at the top
+and bottom of the page area while the viewer fades in and out. In Chrome, with the
+page held, a band in the page's background colour can stay above and under the
+viewer; Chrome does not do it in every session.
+
+**Decision.** `.pswp__edge` carries its colour with `background-color` and
+`background-clip: text`: Safari reads the colour from the styles, and nothing is
+painted, since the box has no text. Never the `background` shorthand after the
+clip lines: it resets them. `lightbox.js` also fades the background of `<html>`
+and `<body>` to the viewer's colour and back, with PhotoSwipe's own duration and
+easing, when the user agent contains `CriOS/` (Chrome on iPhone), and puts both
+inline styles back on `destroy`. An `!important` on the page's background would
+defeat it; the site has none. Chrome only, because the page's colour shows dark
+behind a photo dragged down to close, and the other browsers have no such band.
+The hold and `bgOpacity: 1` stay as they were.
+
+Checked on a local build. Simulator (Safari, iOS 26.3.1): first and last La Choza
+photo on `/evenements/` and the homepage's "Gravure sur bois" card, black at both
+bands, also 3 s later and, for the two event photos, zoomed in; page back at the
+same scroll position. The same build without the boxes still shows the cream and
+grey bands. Headless, with a Chrome-on-iPhone user agent: both backgrounds black
+while open and both inline styles back after closing; with any other user agent
+they never change. Desktop: pixel-identical to before, keyboard path and focus
+unchanged. Not seen yet: the fade on real Chrome bands, which need a real iPhone
+and a session in which Chrome makes them.
+
+---
+
 ## 2026-12-10
 
 ### Lightbox: edge boxes for Safari on iOS 26
@@ -21,13 +56,16 @@ simulator (iOS 26.3.1): the clock's area in the scrolled navbar's cream
 (`#faf9f6`) and a band behind Safari's bar, light grey over the page or dark grey
 `#181818` when the footer is under the photo. `/evenements/` and `/catalogue/`
 wrap their content in `main.bg-stone-50`, a block with its own background; the
-homepage has none under its photos and shows the band all the same (not the
-hidden mobile-menu panel, fixed and cream: a copy without it still did; cause not
-pinned down).
+homepage has none under its photos and shows the band all the same. Cause, found
+on 2026-12-12 and reproduced on a minimal page: the navbar. The hold makes
+`window.scrollY` read 0, `navbar.js` switches the navbar to its top-of-page look
+while the viewer fades in, and Safari looks again at that moment and keeps the
+half-faded page.
 
-**Decision.** `lightbox.js` adds two empty boxes (`.pswp__edge`, `aria-hidden`)
-to the viewer on `firstUpdate`, across its top and bottom in the backdrop's
-colour (`var(--pswp-bg)`, `#000`); styles in `assets/css/input.css`, inside
+**Decision** (the boxes' paint was removed on 2026-12-14, entry above).
+`lightbox.js` adds two empty boxes (`.pswp__edge`, `aria-hidden`) to the viewer
+on `firstUpdate`, across its top and bottom in the backdrop's colour
+(`var(--pswp-bg)`, `#000`); styles in `assets/css/input.css`, inside
 `@supports (-webkit-touch-callout: none)`, so only iPhone and iPad browsers draw
 them. Safari then takes black for both areas, every time. The hold and
 `bgOpacity: 1` stay as they were. Cost: a 5 px black edge over a photo that fills
