@@ -10,6 +10,36 @@ same traps.
 
 ## 2026-12-14
 
+### Lightbox: the photo is fitted again when the opening ends
+
+**Context.** After a scroll down the iPhone browsers' bars are small. PhotoSwipe
+measures the screen once, at the tap; the hold then brings the full bars back and
+the screen gets 40 px (Safari) to 90 px (Chrome) shorter, but PhotoSwipe only
+listens for size changes once its opening animation has ended. Every photo sat
+too low, and the tallest ones were cut off at the bottom: the vase of item 352
+lost 34 px at Firefox's heights and 29 px at Chrome's.
+
+**Decision.** `pswp.on('openingAnimationEnd', () => pswp.updateSize(true))` in
+`openPswp`, in every browser. After a scroll the photo moves up in one step as
+the opening ends (20 px in Safari). Where the screen's height does not change
+(desktop, or no scroll before) nothing changes.
+
+Checked on a local build: 90 headless readings at the three browsers' heights
+(five photos, six runs), none cut off; simulator (Safari, iOS 26.3.1), the vase
+whole with the 48 px under it that the caption needs, both bands black, page back
+at the same place; desktop pixel-identical, keyboard path and focus unchanged.
+
+**Found on the way, not fixed: a photo opened before its thumbnail has loaded is
+stretched.** `lightbox.js` takes a photo's shape from its thumbnail on the page
+(`naturalWidth`). Thumbnails load lazily: tapped too early, the size is unknown
+and PhotoSwipe draws the photo as wide and high as the screen (a landscape
+shopfront fills a portrait phone), with nothing to see until the large file is
+in. The same goes for the next photos of a gallery whose thumbnails are not in
+yet, and for an item's extra photos after `fetchDimensions`' 1 s limit. Seen
+headless with slow images, with and without this change; in WebKit on a phone
+screen the homepage's four interior photos have no size for up to a second after
+scrolling to them.
+
 ### Lightbox: edge boxes that paint nothing, and a background fade in Chrome on iPhone
 
 **Context.** Two faults of the 2026-12-10 version, seen on Harold's iPhone on

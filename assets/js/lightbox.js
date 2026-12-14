@@ -208,6 +208,10 @@ document.addEventListener('DOMContentLoaded', () => {
       window.scrollTo(0, scrollY);
       setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 10);
     });
+    // The hold brings the browser's bars back while the viewer opens, and the screen gets 40 to 90 px shorter, but
+    // PhotoSwipe measured it at the tap and only listens for size changes once the opening animation has ended: the
+    // photo stayed too low, a tall one cut off at the bottom. Fit it again then (HTDev PhotoSwipe playbook, part 4).
+    pswp.on('openingAnimationEnd', () => pswp.updateSize(true));
     pswp.on('destroy', () => {
       // PhotoSwipe moved focus into the viewer when it opened: give it back to the photo's link (unless
       // something else on the page has taken it since).
