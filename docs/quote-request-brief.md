@@ -104,7 +104,8 @@ would make the dashboard's bindings read-only):
 - secrets `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY` (without it a preview uses Cloudflare's always-pass test secret);
 - variables `QUOTE_FROM` (e.g. `devis@ateliersauvageheusy.be`) and `QUOTE_TO` (Production: the shop's
   Gmail; Preview: a test inbox, so tests never reach the shop);
-- KV `ATELIER_STORE` (already bound). On a preview without the email settings a request is only
+- KV `ATELIER_STORE` (already bound; Preview and Production share the one namespace, `ATELIER_DATA`, so
+  test requests from a preview land next to real ones: delete them after a test). On a preview without the email settings a request is only
   stored (answer ok). **On the live site** (`ateliersauvageheusy.be`, `atelier-sauvage.pages.dev`) a
   missing `TURNSTILE_SECRET_KEY` or email setting makes every request fail with the "write to us"
   message, rather than skipping the spam check or answering ok to a request nobody reads.
@@ -118,7 +119,9 @@ would make the dashboard's bindings read-only):
   `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages.
 - Tell MX Digital (Martin): a `Lead` event now counts requests, `ViewContent` fires on item pages.
 
-**Checked on 2026-12-15, locally** (`wrangler pages dev` with a mock of Resend's API): requests in
+**Checked on 2026-12-15, on the preview** `devis.atelier-sauvage.pages.dev`: pages in four languages, the
+Function bundled with `quote/core.js`, a request from the browser (NL, phone width) stored in KV (no
+email settings on Preview yet; test records deleted). **Locally** (`wrangler pages dev` with a mock of Resend's API): requests in
 FR/EN/DE/NL, both emails (content, Reply-To, no em-dash), KV record, honeypot (silent ok, nothing
 sent), wrong email, wrong country, empty list, 21 items, sold or unknown items (409, list updated),
 the shop email failing (502), the list and counter across pages, back to the catalogue keeps the
