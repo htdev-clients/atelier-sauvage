@@ -1,0 +1,84 @@
+{% comment %}
+English text of /en/livraison-retours/. Keep in step with fr.html (sources there) and with the quote
+(assets/js/quote-compose.mjs, TEXTS.en.model and .form). Withdrawal texts: Directive 2011/83/EU, Annex I(A) and I(B),
+as amended by Directive (EU) 2023/2673 (labels "withdraw from contract here" and "confirm withdrawal").
+{% endcomment %}
+{% assign c = site.data.shop.company %}
+{% assign w = site.data.translations.en.withdrawal %}
+<h1 class="font-serif text-3xl md:text-4xl text-stone-900">Delivery, withdrawal and guarantee</h1>
+<p class="mt-4">You can buy our pieces at the shop, or at a distance: on request, we send you a quote and deliver to Belgium, the Netherlands, Germany, France and Luxembourg. This page explains how buying at a distance works, and what your rights are.</p>
+
+<nav class="mt-6" aria-label="On this page">
+  <ul class="flex flex-wrap gap-x-5 uppercase tracking-widest text-xs">
+    <li><a href="#achat" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Buying at a distance</a></li>
+    <li><a href="#livraison" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Delivery</a></li>
+    <li><a href="#retractation" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Withdrawal</a></li>
+    <li><a href="#garantie" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Guarantee</a></li>
+    <li><a href="#reclamations" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Complaints</a></li>
+  </ul>
+</nav>
+
+<section id="achat" class="mt-12 scroll-mt-28">
+  <h2>Buying at a distance</h2>
+  <ol>
+    <li>Choose one or more pieces in the <a href="/catalogue/">catalogue</a>, click "Request a quote" and tell us where you live.</li>
+    <li>Within 5 working days, we email you a quote: the price of the pieces and of delivery, the condition of each piece and its known defects, the delivery time, and the information on this page.</li>
+    <li>To buy, reply to that email saying that you accept the quote and, on a separate line, the known defects it describes. The sale is concluded when your acceptance reaches us.</li>
+    <li>We confirm the sale by email, with the invoice. You pay by bank transfer, then we deliver.</li>
+  </ol>
+  <p>Until the sale is concluded, the pieces stay on sale, in the shop and on the website: if one of them is sold in the meantime, we let you know and the quote lapses for it.</p>
+  <p>Prices shown include VAT. Delivery is not included: its price depends on the piece and the address, and is given in the quote.</p>
+</section>
+
+<section id="livraison" class="mt-12 scroll-mt-28">
+  <h2>Delivery</h2>
+  <p>We deliver ourselves or through a carrier, depending on the piece and the distance, within the time given in the quote (no later than 30 days after the sale is concluded if no time was agreed). You can also collect your pieces from the shop, with no delivery charge: {{ c.shop_address }}, during our opening hours.</p>
+  <p>Until you have received them, the pieces travel at our risk. On delivery, look them over in front of the driver and tell us about any damage as soon as possible, with photos.</p>
+</section>
+
+<section id="retractation" class="mt-12 scroll-mt-28">
+  <h2>Right of withdrawal</h2>
+  <p>It applies to purchases concluded at a distance, on a quote accepted by email. A purchase concluded in the shop does not carry it. Below is the information on withdrawal, as it appears in every quote.</p>
+  <blockquote>
+    <p>You have the right to withdraw from this contract within 14 days without giving any reason.</p>
+    <p>The withdrawal period will expire after 14 days from the day on which you acquire, or a third party other than the carrier and indicated by you acquires, physical possession of the goods (if you buy several pieces delivered separately: of the last good).</p>
+    <p>To exercise the right of withdrawal, you must inform us ({{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, Belgium, {{ c.phone }}, {{ c.email }}) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or email). You may use the <a href="#formulaire">model withdrawal form</a>, but it is not obligatory. You can also exercise your right of withdrawal online at <a href="/retractation/">ateliersauvageheusy.be/en/retractation</a> (the "{{ w.function_label }}" link at the bottom of every page of the website). If you use this online feature, we will send you an acknowledgement of receipt of the withdrawal on a durable medium (e.g. by email), including its content and the date and time of its submission, without undue delay.</p>
+    <p>To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.</p>
+    <h4>Effects of withdrawal</h4>
+    <p>If you withdraw from this contract, we shall reimburse to you all payments received from you, including the costs of delivery (with the exception of the supplementary costs resulting from your choice of a type of delivery other than the least expensive type of standard delivery offered by us), without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement. We may withhold reimbursement until we have received the goods back or you have supplied evidence of having sent back the goods, whichever is the earliest.</p>
+    <p>You shall send back the goods or hand them over to us, without undue delay and in any event not later than 14 days from the day on which you communicate your withdrawal from this contract to us. The deadline is met if you send back the goods before the period of 14 days has expired.</p>
+    <p>You will have to bear the direct cost of returning the goods. The cost is estimated at a maximum of approximately ... EUR (the amount given in your quote).</p>
+    <p>You are only liable for any diminished value of the goods resulting from the handling other than what is necessary to establish the nature, characteristics and functioning of the goods.</p>
+  </blockquote>
+  <p>Our furniture and large pieces cannot normally be returned by post, and returning them may be expensive. Each quote gives a maximum estimate, usually close to the price of delivery.</p>
+  <p class="mt-6"><a href="/retractation/" class="no-underline inline-block border border-stone-800 text-stone-800 px-6 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ w.function_label }}</a></p>
+
+  <h3 id="formulaire" class="scroll-mt-28">Model withdrawal form</h3>
+  <blockquote>
+    <p>(complete and return this form only if you wish to withdraw from the contract)</p>
+    <ul>
+      <li>To {{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, Belgium, {{ c.email }}:</li>
+      <li>I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),</li>
+      <li>Ordered on (*)/received on (*),</li>
+      <li>Name of consumer(s),</li>
+      <li>Address of consumer(s),</li>
+      <li>Signature of consumer(s) (only if this form is notified on paper),</li>
+      <li>Date</li>
+    </ul>
+    <p>(*) Delete as appropriate.</p>
+  </blockquote>
+</section>
+
+<section id="garantie" class="mt-12 scroll-mt-28">
+  <h2>Legal guarantee</h2>
+  <p>Like any consumer purchase, in the shop or at a distance, our pieces come with the two-year legal guarantee of conformity: we are liable for any lack of conformity that existed at delivery and becomes apparent within two years.</p>
+  <p>These are old or second-hand pieces: they must be what can reasonably be expected of a piece of that kind and age, and as we described them. The known defects we tell you about before the sale, and that you expressly and separately accept when buying, are not a lack of conformity.</p>
+  <p>If a defect appears, write to us as soon as possible with a few photos and your proof of purchase: depending on the case, we repair or replace the piece free of charge, or you get a price reduction or a refund.</p>
+  {% include guarantee-notice.html lang="en" %}
+</section>
+
+<section id="reclamations" class="mt-12 scroll-mt-28">
+  <h2>Questions and complaints</h2>
+  <p>Email us at <a href="mailto:{{ c.email }}">{{ c.email }}</a> or call us on <a href="tel:+32495292225">{{ c.phone }}</a>: we will look for a solution with you. If we cannot find one, you can turn, free of charge, to the Belgian Consumer Mediation Service, Boulevard du Roi Albert II 8 box 1, 1000 Brussels, <a href="https://consumerombudsman.be" rel="noopener" target="_blank">consumerombudsman.be</a>.</p>
+  <p>Seller: {{ c.legal_name }}, {{ c.seat }}, company number {{ c.number }}, {{ c.register }}. Shop: {{ c.shop_name }}, {{ c.shop_address }}. More in the <a href="/mentions/">legal notice</a>.</p>
+</section>

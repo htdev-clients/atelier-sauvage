@@ -80,3 +80,14 @@
   font-display: swap;
   src: url('../fonts/playfair-display-v40-latin-600.woff2') format('woff2');
 }
+/* --- Long legal texts (livraison-retours.html, _includes/conditions/<lang>.html) --- */
+@layer components {
+  .conditions section h2 { @apply font-serif text-2xl text-stone-900 mb-4 pb-2 border-b border-stone-200; }
+  .conditions section h3 { @apply font-serif text-xl text-stone-900 mt-10 mb-3; }
+  .conditions section h4 { @apply font-bold text-stone-800 mt-6 mb-2; }
+  .conditions section p { @apply mt-3; }
+  .conditions section ol { @apply list-decimal pl-5 mt-3 space-y-2; }
+  .conditions section ul { @apply list-disc pl-5 mt-3 space-y-2; }
+  .conditions section a:not(.no-underline) { @apply underline underline-offset-2 hover:text-stone-900; }
+  .conditions blockquote { @apply mt-4 border-l-2 border-stone-300 pl-4 text-stone-700; }
+}

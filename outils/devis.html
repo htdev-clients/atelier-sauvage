@@ -1,0 +1,145 @@
+---
+layout: default
+permalink: /outils/devis/
+title: "Préparer un devis – Atelier Sauvage"
+nav_solid: true
+noindex: true
+sitemap: false
+lang: fr
+lang-exclusive: [fr]
+---
+{% comment %}
+  The shop's quote tool (French only, not linked from the site). The shop opens it from the "Préparer le devis"
+  button of a request email (functions/api/devis.js, quote/core.js toolLink), which fills it in through the URL
+  fragment. It writes the quote email in the customer's language (assets/js/quote-compose.mjs), with the bank
+  transfer details, a structured communication and the EPC QR code (assets/js/payment.mjs). Nothing is sent or
+  stored: the shop copies the email into Gmail and replies to the request.
+{% endcomment %}
+{% assign p = site.data.shop.payment %}
+{% assign c = site.data.shop.company %}
+
+<main class="bg-stone-50 min-h-screen pt-28 md:pt-32 pb-20">
+  <div class="max-w-6xl mx-auto px-4 md:px-8">
+    <h1 class="font-serif text-3xl md:text-4xl text-stone-900">Préparer un devis</h1>
+    <p class="mt-3 max-w-3xl text-stone-600 leading-relaxed text-sm">
+      Remplis les cases, puis copie l'e-mail : dans Gmail, ouvre la demande, clique <b>Répondre</b> et colle-le.
+      L'e-mail est écrit dans la langue du client. Tes textes (dimensions, état, défauts) restent comme tu les écris :
+      pour un client néerlandophone ou germanophone, écris-les en anglais si tu peux.
+    </p>
+
+    {% if p.iban == blank or p.holder == blank %}
+    <p class="mt-4 max-w-3xl rounded-sm border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3">
+      Les coordonnées bancaires ne sont pas encore dans le site (<code>_data/shop.yml</code>, <code>payment</code>) :
+      l'e-mail n'aura ni IBAN ni QR code.
+    </p>
+    {% endif %}
+
+    <form data-tool class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-10 text-sm text-stone-800" novalidate>
+      <div class="space-y-8">
+
+        <fieldset class="space-y-4">
+          <legend class="text-xs uppercase tracking-widest font-bold text-stone-500">La demande</legend>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="block">Langue du client
+              <select name="lang" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2">
+                <option value="fr">Français</option>
+                <option value="en">Anglais</option>
+                <option value="nl">Néerlandais</option>
+                <option value="de">Allemand</option>
+              </select>
+            </label>
+            <label class="block">Nom du client
+              <input name="name" type="text" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2" />
+            </label>
+          </div>
+          <label class="block">Livraison vers
+            <input name="place" type="text" placeholder="4800 Verviers, Belgique" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2" />
+          </label>
+          <input name="ref" type="hidden" />
+        </fieldset>
+
+        <fieldset class="space-y-4">
+          <legend class="text-xs uppercase tracking-widest font-bold text-stone-500">Les objets</legend>
+          <div data-tool-items class="space-y-4"></div>
+          <button type="button" data-tool-add-item class="text-xs uppercase tracking-widest underline underline-offset-4">+ Ajouter un objet</button>
+        </fieldset>
+
+        <fieldset class="space-y-4">
+          <legend class="text-xs uppercase tracking-widest font-bold text-stone-500">La livraison</legend>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="block">Prix de la livraison (€)
+              <input name="delivery_price" type="number" min="0" step="1" inputmode="numeric" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2" />
+            </label>
+            <label class="block">Livrée par
+              <select name="delivery_by" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2">
+                <option value="us">Nous-mêmes</option>
+                <option value="carrier">Un transporteur</option>
+              </select>
+            </label>
+            <label class="block">Délai : au plus tard ... jours après le paiement
+              <input name="delivery_days" type="number" min="1" max="60" step="1" value="14" inputmode="numeric" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2" />
+            </label>
+            <label class="block">Frais de retour estimés, au maximum (€)
+              <input name="return_cost" type="number" min="0" step="1" inputmode="numeric" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2" />
+              <span class="block mt-1 text-xs text-stone-500">Si le client se rétracte, ce que coûterait le retour de ces objets. Obligatoire pour un objet qui ne se renvoie pas par la poste.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-2">
+          <legend class="text-xs uppercase tracking-widest font-bold text-stone-500">Le paiement</legend>
+          <p>Communication structurée : <b data-tool-comm class="font-mono"></b>
+            <button type="button" data-tool-new-comm class="ml-2 text-xs underline underline-offset-4">En faire une autre</button></p>
+          <p class="text-xs text-stone-500">Une par devis : elle permet de reconnaître le virement sur le compte. Note-la avec la demande.</p>
+        </fieldset>
+      </div>
+
+      <div>
+        <div class="lg:sticky lg:top-28 space-y-4">
+          <p class="text-xs uppercase tracking-widest font-bold text-stone-500">L'e-mail</p>
+          <p data-tool-warning role="alert" class="hidden rounded-sm border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3"></p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-tool-copy="email" class="px-4 py-2.5 bg-stone-800 text-stone-50 text-xs uppercase tracking-widest font-bold">Copier l'e-mail</button>
+            <button type="button" data-tool-copy="subject" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Copier l'objet</button>
+            <button type="button" data-tool-copy="qr" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Copier le QR code</button>
+            <a data-tool-qr-download download="virement.png" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Télécharger le QR code</a>
+          </div>
+          <p data-tool-status role="status" class="text-xs text-stone-500 min-h-[1rem]"></p>
+          <p class="text-xs text-stone-500">Objet : <span data-tool-subject></span></p>
+          <div data-tool-preview class="bg-white border border-stone-200 p-5 max-h-[70vh] overflow-auto"></div>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+<template id="tool-item-template">
+  <div data-tool-item class="border border-stone-200 bg-white p-4 space-y-3">
+    <div class="flex items-end gap-3">
+      <label class="block w-24">N°
+        <input data-field="number" type="text" class="mt-1 w-full rounded-sm border border-stone-300 px-2 py-2" />
+      </label>
+      <label class="block w-28">Prix (€)
+        <input data-field="price" type="number" min="0" step="1" class="mt-1 w-full rounded-sm border border-stone-300 px-2 py-2" />
+      </label>
+      <button type="button" data-tool-remove-item class="ml-auto text-xs underline underline-offset-4 text-stone-500">Retirer</button>
+    </div>
+    <p data-field="description" class="text-stone-600"></p>
+    <label class="block">Dimensions
+      <input data-field="dims" type="text" placeholder="l. 120 x p. 45 x h. 80 cm" class="mt-1 w-full rounded-sm border border-stone-300 px-2 py-2" />
+    </label>
+    <label class="block">État
+      <input data-field="condition" type="text" placeholder="Bon état d'usage" class="mt-1 w-full rounded-sm border border-stone-300 px-2 py-2" />
+    </label>
+    <label class="block">Défauts connus, un par ligne
+      <textarea data-field="defects" rows="2" placeholder="Rayure sur le plateau, côté gauche" class="mt-1 w-full rounded-sm border border-stone-300 px-2 py-2"></textarea>
+    </label>
+  </div>
+</template>
+
+<script type="application/json" id="tool-config">{
+  "payment": {{ p | jsonify }},
+  "company": {{ c | jsonify }}
+}</script>
+<script src="/assets/js/qrcode-generator-2.0.4.js" defer></script>
+<script type="module" src="/assets/js/quote-tool.mjs"></script>

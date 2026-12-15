@@ -1,7 +1,7 @@
 // node --test quote/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkRequest, isProduction, shopEmail, visitorEmail } from "./core.js";
+import { checkRequest, isProduction, shopEmail, toolLink, visitorEmail } from "./core.js";
 
 const catalogue = {
   countries: ["BE", "NL", "DE", "FR", "LU"],
@@ -98,4 +98,19 @@ test("the live site is told apart from previews", () => {
   for (const host of ["devis.atelier-sauvage.pages.dev", "e4182e4.atelier-sauvage.pages.dev", "localhost", "ateliersauvageheusy.be.evil.test"]) {
     assert.equal(isProduction(host), false, host);
   }
+});
+
+test("the shop email links to the quote tool, filled in through the URL fragment", () => {
+  const { record } = checkRequest(good, catalogue);
+  const r = { ...record, id: "20261215-120000-abc123" };
+  const link = toolLink(r, "https://devis.atelier-sauvage.pages.dev");
+  assert.ok(link.startsWith("https://devis.atelier-sauvage.pages.dev/outils/devis/#"));
+  const params = new URLSearchParams(link.split("#")[1]);
+  assert.equal(params.get("lang"), "nl");
+  assert.equal(params.get("items"), "12,24b");
+  assert.equal(params.get("ref"), "20261215-120000-abc123");
+  assert.match(params.get("place"), /Nederland$/);
+  const mail = shopEmail(r, { origin: "https://devis.atelier-sauvage.pages.dev" });
+  assert.ok(mail.html.includes("Préparer le devis"));
+  assert.ok(mail.text.includes("https://devis.atelier-sauvage.pages.dev/outils/devis/#"));
 });

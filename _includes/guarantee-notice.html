@@ -1,0 +1,23 @@
+{% comment %}
+The EU harmonised notice on the legal guarantee of conformity (Implementing Regulation (EU) 2025/1960, in force
+27 September 2026; Belgian CDE art. VI.2 5° and VI.45 §1 12°). The images are the Commission's own files, unedited
+(assets/img/legal/, from "Practical guidelines and High Resolution Vector files of the EU notice and label on product
+guarantees", commission.europa.eu, March 2026; no English PNG exists, so English uses the official SVG). Online it
+must be in colour, whole, never cropped, recoloured or redrawn, with a link to the same page as its QR code.
+Usage: {% include guarantee-notice.html lang="fr" %}
+{% endcomment %}
+{%- case include.lang -%}
+  {%- when "en" -%}{%- assign gn_src = "/assets/img/legal/garantie-legale-en.svg" -%}{%- assign gn_url = "https://europa.eu/youreurope/guarantees" -%}{%- assign gn_alt = "EU harmonised notice on the legal guarantee of conformity: minimum two-year legal guarantee for goods sold in the European Union" -%}{%- assign gn_open = "Open the notice in full size" -%}
+  {%- when "nl" -%}{%- assign gn_src = "/assets/img/legal/garantie-legale-nl.png" -%}{%- assign gn_url = "https://europa.eu/youreurope/garantie" -%}{%- assign gn_alt = "Geharmoniseerde kennisgeving van de EU over de wettelijke conformiteitsgarantie: minimaal twee jaar wettelijke garantie voor goederen die in de Europese Unie worden verkocht" -%}{%- assign gn_open = "De kennisgeving op ware grootte openen" -%}
+  {%- when "de" -%}{%- assign gn_src = "/assets/img/legal/garantie-legale-de.png" -%}{%- assign gn_url = "https://europa.eu/youreurope/garantien" -%}{%- assign gn_alt = "Harmonisierte Mitteilung der EU zur gesetzlichen Gewährleistung: mindestens zwei Jahre gesetzliche Gewährleistung für Waren, die in der Europäischen Union verkauft werden" -%}{%- assign gn_open = "Die Mitteilung in voller Größe öffnen" -%}
+  {%- else -%}{%- assign gn_src = "/assets/img/legal/garantie-legale-fr.png" -%}{%- assign gn_url = "https://europa.eu/youreurope/garanties" -%}{%- assign gn_alt = "Notice harmonisée de l'Union européenne sur la garantie légale de conformité : garantie légale minimale de deux ans sur les biens vendus dans l'Union européenne" -%}{%- assign gn_open = "Ouvrir la notice en grand" -%}
+{%- endcase -%}
+<figure class="guarantee-notice not-prose my-6 max-w-xl">
+  <a href="{{ gn_src }}" target="_blank" rel="noopener" class="block border border-stone-200" title="{{ gn_open }}">
+    <img src="{{ gn_src }}" alt="{{ gn_alt }}" width="1654" height="2339" loading="lazy" class="block w-full h-auto">
+  </a>
+  <figcaption class="mt-1 text-xs text-stone-500 flex flex-wrap gap-x-4">
+    <a href="{{ gn_src }}" target="_blank" rel="noopener" class="inline-block py-2.5 underline underline-offset-4">{{ gn_open }}</a>
+    <a href="{{ gn_url }}" target="_blank" rel="noopener" class="inline-block py-2.5 underline underline-offset-4">{{ gn_url | remove: "https://" }}</a>
+  </figcaption>
+</figure>

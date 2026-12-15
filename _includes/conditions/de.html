@@ -1,0 +1,84 @@
+{% comment %}
+German text of /de/livraison-retours/. Keep in step with fr.html (sources there) and with the quote
+(assets/js/quote-compose.mjs, TEXTS.de.model and .form). Withdrawal texts: Directive 2011/83/EU, Anhang I(A) and
+I(B), as amended by Directive (EU) 2023/2673 (labels "Vertrag widerrufen" and "Widerruf bestätigen").
+{% endcomment %}
+{% assign c = site.data.shop.company %}
+{% assign w = site.data.translations.de.withdrawal %}
+<h1 class="font-serif text-3xl md:text-4xl text-stone-900">Lieferung, Widerruf und Gewährleistung</h1>
+<p class="mt-4">Sie können unsere Objekte im Laden kaufen oder aus der Ferne: Auf Anfrage senden wir Ihnen ein Angebot und liefern nach Belgien, in die Niederlande, nach Deutschland, Frankreich und Luxemburg. Hier erfahren Sie, wie ein Kauf aus der Ferne abläuft und welche Rechte Sie haben.</p>
+
+<nav class="mt-6" aria-label="Auf dieser Seite">
+  <ul class="flex flex-wrap gap-x-5 uppercase tracking-widest text-xs">
+    <li><a href="#achat" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Kauf aus der Ferne</a></li>
+    <li><a href="#livraison" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Lieferung</a></li>
+    <li><a href="#retractation" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Widerruf</a></li>
+    <li><a href="#garantie" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Gewährleistung</a></li>
+    <li><a href="#reclamations" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Beschwerden</a></li>
+  </ul>
+</nav>
+
+<section id="achat" class="mt-12 scroll-mt-28">
+  <h2>Kauf aus der Ferne</h2>
+  <ol>
+    <li>Sie wählen ein oder mehrere Objekte im <a href="/catalogue/">Katalog</a>, klicken auf „Angebot anfragen“ und sagen uns, wo Sie wohnen.</li>
+    <li>Innerhalb von 5 Werktagen senden wir Ihnen ein Angebot per E-Mail: den Preis der Objekte und der Lieferung, den Zustand jedes Objekts und seine bekannten Mängel, die Lieferfrist und die Informationen dieser Seite.</li>
+    <li>Um zu kaufen, antworten Sie auf diese E-Mail, dass Sie das Angebot annehmen und, in einer eigenen Zeile, die darin beschriebenen bekannten Mängel akzeptieren. Der Kauf ist geschlossen, sobald Ihre Annahme bei uns eingeht.</li>
+    <li>Wir bestätigen Ihnen den Kauf per E-Mail mit der Rechnung. Sie zahlen per Überweisung, dann liefern wir.</li>
+  </ol>
+  <p>Solange der Kauf nicht geschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website: Wird eines davon inzwischen verkauft, sagen wir Ihnen Bescheid, und das Angebot entfällt dafür.</p>
+  <p>Die angezeigten Preise enthalten die Mehrwertsteuer. Die Lieferung ist nicht enthalten: Ihr Preis hängt vom Objekt und von der Adresse ab und steht im Angebot.</p>
+</section>
+
+<section id="livraison" class="mt-12 scroll-mt-28">
+  <h2>Lieferung</h2>
+  <p>Wir liefern selbst oder über eine Spedition, je nach Objekt und Entfernung, innerhalb der im Angebot genannten Frist (spätestens 30 Tage nach Kaufabschluss, wenn keine Frist vereinbart wurde). Sie können Ihre Objekte auch im Laden abholen, ohne Lieferkosten: {{ c.shop_address }}, zu unseren Öffnungszeiten.</p>
+  <p>Bis Sie sie erhalten haben, reisen die Objekte auf unsere Gefahr. Sehen Sie sie bei der Lieferung im Beisein des Fahrers an und melden Sie uns Schäden so bald wie möglich, mit Fotos.</p>
+</section>
+
+<section id="retractation" class="mt-12 scroll-mt-28">
+  <h2>Widerrufsrecht</h2>
+  <p>Es gilt für Käufe aus der Ferne, auf ein per E-Mail angenommenes Angebot. Ein Kauf im Laden gibt kein Widerrufsrecht. Hier die Widerrufsbelehrung, wie sie in jedem Angebot steht.</p>
+  <blockquote>
+    <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
+    <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen haben bzw. hat (wenn Sie mehrere Objekte kaufen, die getrennt geliefert werden: die letzte Ware).</p>
+    <p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, Belgien, {{ c.phone }}, {{ c.email }}) mittels einer eindeutigen Erklärung (z. B. mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte <a href="#formulaire">Muster-Widerrufsformular</a> verwenden, das jedoch nicht vorgeschrieben ist. Sie können Ihr Widerrufsrecht auch online unter <a href="/retractation/">ateliersauvageheusy.be/de/retractation</a> ausüben (Link „{{ w.function_label }}“ unten auf jeder Seite der Website). Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.</p>
+    <p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
+    <h4>Folgen des Widerrufs</h4>
+    <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet. Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.</p>
+    <p>Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.</p>
+    <p>Sie tragen die unmittelbaren Kosten der Rücksendung der Waren. Die Kosten werden auf höchstens etwa ... EUR geschätzt (der Betrag in Ihrem Angebot).</p>
+    <p>Sie müssen für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.</p>
+  </blockquote>
+  <p>Unsere Möbel und großen Objekte können normalerweise nicht mit der Post zurückgesandt werden, und die Rücksendung kann teuer sein. Jedes Angebot nennt eine Schätzung des Höchstbetrags, meist ungefähr den Preis der Lieferung.</p>
+  <p class="mt-6"><a href="/retractation/" class="no-underline inline-block border border-stone-800 text-stone-800 px-6 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ w.function_label }}</a></p>
+
+  <h3 id="formulaire" class="scroll-mt-28">Muster-Widerrufsformular</h3>
+  <blockquote>
+    <p>(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück)</p>
+    <ul>
+      <li>An {{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, Belgien, {{ c.email }}:</li>
+      <li>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)</li>
+      <li>Bestellt am (*)/erhalten am (*)</li>
+      <li>Name des/der Verbraucher(s)</li>
+      <li>Anschrift des/der Verbraucher(s)</li>
+      <li>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</li>
+      <li>Datum</li>
+    </ul>
+    <p>(*) Unzutreffendes streichen.</p>
+  </blockquote>
+</section>
+
+<section id="garantie" class="mt-12 scroll-mt-28">
+  <h2>Gesetzliche Gewährleistung</h2>
+  <p>Wie bei jedem Kauf eines Verbrauchers, im Laden oder aus der Ferne, gilt für unsere Objekte die gesetzliche Gewährleistung von zwei Jahren: Wir haften für jede Vertragswidrigkeit, die bei der Lieferung bestand und innerhalb von zwei Jahren erkennbar wird.</p>
+  <p>Es sind alte oder gebrauchte Objekte: Sie müssen so sein, wie man es von einem Objekt dieser Art und dieses Alters vernünftigerweise erwarten kann, und wie wir sie beschrieben haben. Bekannte Mängel, die wir Ihnen vor dem Kauf mitteilen und die Sie beim Kauf ausdrücklich und gesondert akzeptieren, sind keine Vertragswidrigkeit.</p>
+  <p>Zeigt sich ein Mangel, schreiben Sie uns so bald wie möglich mit einigen Fotos und Ihrem Kaufnachweis: Je nach Fall reparieren oder ersetzen wir das Objekt kostenlos, oder Sie erhalten eine Preisminderung oder eine Erstattung.</p>
+  {% include guarantee-notice.html lang="de" %}
+</section>
+
+<section id="reclamations" class="mt-12 scroll-mt-28">
+  <h2>Fragen und Beschwerden</h2>
+  <p>Schreiben Sie uns an <a href="mailto:{{ c.email }}">{{ c.email }}</a> oder rufen Sie uns an: <a href="tel:+32495292225">{{ c.phone }}</a>. Wir suchen gemeinsam mit Ihnen eine Lösung. Gelingt das nicht, können Sie sich kostenlos an den belgischen Ombudsdienst für Verbraucher wenden: Boulevard du Roi Albert II 8 Bte 1, 1000 Brüssel, <a href="https://ombudsdienstverbraucher.be" rel="noopener" target="_blank">ombudsdienstverbraucher.be</a>.</p>
+  <p>Verkäufer: {{ c.legal_name }}, {{ c.seat }}, Unternehmensnummer {{ c.number }}, {{ c.register }}. Laden: {{ c.shop_name }}, {{ c.shop_address }}. Mehr im <a href="/mentions/">Impressum</a>.</p>
+</section>

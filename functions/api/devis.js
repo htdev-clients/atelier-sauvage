@@ -22,18 +22,10 @@
 //   RESEND_API_BASE       optional, for local tests only
 
 import { checkRequest, isProduction, shopEmail, visitorEmail } from "../../quote/core.js";
+import { TURNSTILE_TEST_SECRET, fail, json, newId, sendEmail, turnstileOk } from "../../quote/net.js";
 
-// Cloudflare's documented test secret: every token passes. Previews only, until the real widget exists.
-const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
 const RETENTION_SECONDS = 365 * 24 * 3600;
 const MAX_BODY = 20_000;
-
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
-const fail = (error, status, extra = {}) => json({ ok: false, error, ...extra }, status);
 
 export const onRequestPost = async ({ request, env }) => {
   let body;
@@ -68,12 +60,12 @@ export const onRequestPost = async ({ request, env }) => {
   }
 
   const ip = request.headers.get("cf-connecting-ip") || "";
-  if (!(await turnstileOk(String(body.token || ""), ip, env.TURNSTILE_SECRET_KEY || TURNSTILE_TEST_SECRET))) {
+  if (!(await turnstileOk(String(body.token || ""), ip, env.TURNSTILE_SECRET_KEY || TURNSTILE_TEST_SECRET, "devis"))) {
     return fail("turnstile", 403);
   }
 
   const receivedAt = new Date().toISOString();
-  const id = `${receivedAt.slice(0, 19).replace(/[-:]/g, "").replace("T", "-")}-${crypto.randomUUID().slice(0, 6)}`;
+  const id = newId(receivedAt);
   const record = { id, receivedAt, ...checked.record, emailed: { shop: false, visitor: false } };
 
   const store = env.ATELIER_STORE;
@@ -101,7 +93,7 @@ export const onRequestPost = async ({ request, env }) => {
 
   const from = `Atelier Sauvage <${env.QUOTE_FROM}>`;
   try {
-    const mail = shopEmail(record);
+    const mail = shopEmail(record, { origin: new URL(request.url).origin });
     await sendEmail(env, `${id}-shop`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...mail });
     record.emailed.shop = true;
   } catch (err) {
@@ -128,33 +120,3 @@ export const onRequestPost = async ({ request, env }) => {
   return json({ ok: true });
 };
 
-async function turnstileOk(token, ip, secret) {
-  if (!token) return false;
-  const form = new FormData();
-  form.append("secret", secret);
-  form.append("response", token);
-  if (ip) form.append("remoteip", ip);
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
-    const out = await res.json();
-    return out.success === true;
-  } catch (err) {
-    console.error("devis: Turnstile unreachable", err);
-    return false;
-  }
-}
-
-async function sendEmail(env, idempotencyKey, message) {
-  const base = env.RESEND_API_BASE || "https://api.resend.com";
-  const res = await fetch(`${base}/emails`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
-    body: JSON.stringify(message),
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
-}

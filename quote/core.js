@@ -12,14 +12,14 @@ export const SAFE_NUMBER = /^[0-9A-Za-z]{1,20}$/; // same rule in _plugins/catal
 const LIMITS = { name: 100, email: 200, postcode: 12, town: 100, message: 3000 };
 
 // One line, no control characters (names and towns end up in email subjects and headers).
-const line = (value, max) =>
+export const line = (value, max) =>
   String(value ?? "")
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);
 
-const text = (value, max) =>
+export const text = (value, max) =>
   String(value ?? "")
     .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ")
@@ -85,14 +85,14 @@ export function checkRequest(body, catalogue) {
 
 // ── emails ──────────────────────────────────────────────────────────────────
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const euros = (prix) => (/^\d+$/.test(prix) ? `${prix} €` : prix || "");
 
 const itemUrl = (lang, number) => `${SITE}${lang === "fr" ? "" : `/${lang}`}/catalogue/${encodeURIComponent(number)}/`;
 
-const FONT = "font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#292524";
+export const FONT = "font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#292524";
 
 const COUNTRIES = {
   fr: { BE: "Belgique", NL: "Pays-Bas", DE: "Allemagne", FR: "France", LU: "Luxembourg" },
@@ -103,9 +103,27 @@ const COUNTRIES = {
 
 const LANGUAGE_NAMES_FR = { fr: "français", en: "anglais", nl: "néerlandais", de: "allemand" };
 
-/** The shop's email, in French. Reply-To is the visitor: answering it writes to them. */
-export function shopEmail(record) {
+/**
+ * The link that opens the shop's quote tool (outils/devis.html) filled in with this request. The details
+ * travel in the part after "#", which the browser never sends to a server.
+ */
+export function toolLink(record, origin = SITE) {
   const r = record;
+  const country = COUNTRIES[r.lang]?.[r.country] || COUNTRIES.fr[r.country] || r.country;
+  const params = new URLSearchParams({
+    lang: r.lang,
+    items: r.items.map((i) => i.number).join(","),
+    name: r.name,
+    place: `${r.postcode} ${r.town}, ${country}`,
+    ref: r.id || "",
+  });
+  return `${origin}/outils/devis/#${params.toString()}`;
+}
+
+/** The shop's email, in French. Reply-To is the visitor: answering it writes to them. */
+export function shopEmail(record, { origin = SITE } = {}) {
+  const r = record;
+  const tool = toolLink(r, origin);
   const country = COUNTRIES.fr[r.country] || r.country;
   const where = `${r.postcode} ${r.town} (${country})`;
   const numbers = r.items.map((i) => i.number).join(", ");
@@ -139,6 +157,7 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
 <p style="margin:20px 0 4px;font-weight:bold">Objets (${r.items.length})</p>
 <table style="border-collapse:collapse;${FONT}">${itemRows}</table>
 <p style="margin:8px 0 0">Total des objets : <b>${total} €</b> (sans la livraison)</p>
+<p style="margin:20px 0 0"><a href="${esc(tool)}" style="display:inline-block;padding:10px 18px;background:#292524;color:#fafaf9;text-decoration:none;font-weight:bold">Préparer le devis</a></p>
 <p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit directement à ${esc(r.name)} (${esc(r.email)}).${r.id ? ` Référence : ${esc(r.id)}` : ""}</p>
 </div>`;
 
@@ -155,6 +174,8 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
     ...r.items.map((i) => `- n° ${i.number} · ${i.description} · ${euros(i.prix)}\n  ${itemUrl("fr", i.number)}`),
     "",
     `Total des objets : ${total} € (sans la livraison)`,
+    "",
+    `Préparer le devis : ${tool}`,
     "",
     `Répondre à cet e-mail écrit directement à ${r.name} (${r.email}).${r.id ? ` Référence : ${r.id}` : ""}`,
   ].join("\n");

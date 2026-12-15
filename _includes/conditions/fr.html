@@ -1,0 +1,87 @@
+{% comment %}
+French text of /livraison-retours/ (livraison-retours.html). Keep the four languages in step, and the withdrawal
+texts in step with the quote (assets/js/quote-compose.mjs, TEXTS.fr.model and .form). Sources, checked 2026-12-15:
+standard information on withdrawal and model form = Code de droit économique, Book VI, Annexes 1 and 2 (Annex 1
+instruction (3) as replaced by the law of 19 July 2026); withdrawal function = CDE art. VI.61/2 (labels "renoncer au
+contrat ici" and "confirmer la rétractation"); guarantee = ancien Code civil art. 1649bis to 1649octies; EU notice =
+Implementing Regulation (EU) 2025/1960. docs/quote-request-brief.md, section 4.
+{% endcomment %}
+{% assign c = site.data.shop.company %}
+{% assign w = site.data.translations.fr.withdrawal %}
+<h1 class="font-serif text-3xl md:text-4xl text-stone-900">Livraison, rétractation et garantie</h1>
+<p class="mt-4">Vous pouvez acheter nos objets au magasin, ou à distance : sur demande de devis, nous les livrons en Belgique, aux Pays-Bas, en Allemagne, en France et au Luxembourg. Cette page explique comment se passe un achat à distance, et quels sont vos droits.</p>
+
+<nav class="mt-6" aria-label="Sur cette page">
+  <ul class="flex flex-wrap gap-x-5 uppercase tracking-widest text-xs">
+    <li><a href="#achat" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Acheter à distance</a></li>
+    <li><a href="#livraison" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Livraison</a></li>
+    <li><a href="#retractation" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Rétractation</a></li>
+    <li><a href="#garantie" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Garantie</a></li>
+    <li><a href="#reclamations" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Réclamations</a></li>
+  </ul>
+</nav>
+
+<section id="achat" class="mt-12 scroll-mt-28">
+  <h2>Acheter à distance</h2>
+  <ol>
+    <li>Vous choisissez un ou plusieurs objets dans le <a href="/catalogue/">catalogue</a>, cliquez sur « Demander un devis » et nous dites où vous habitez.</li>
+    <li>Dans les 5 jours ouvrables, nous vous envoyons un devis par e-mail : le prix des objets et de la livraison, l'état de chaque objet et ses défauts connus, le délai de livraison, et les informations de cette page.</li>
+    <li>Pour acheter, vous répondez à cet e-mail que vous acceptez le devis et, sur une ligne à part, les défauts connus qu'il décrit. La vente est conclue quand votre accord nous parvient.</li>
+    <li>Nous vous confirmons la vente par e-mail, avec la facture. Vous payez par virement, puis nous livrons.</li>
+  </ol>
+  <p>Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site web : si l'un d'eux est vendu entre-temps, nous vous prévenons et le devis tombe pour lui.</p>
+  <p>Les prix affichés comprennent la TVA. Le prix de la livraison n'est pas compris : il dépend de l'objet et de l'adresse, et figure dans le devis.</p>
+</section>
+
+<section id="livraison" class="mt-12 scroll-mt-28">
+  <h2>Livraison</h2>
+  <p>Nous livrons nous-mêmes ou par un transporteur, selon l'objet et la distance, dans le délai indiqué dans le devis (au plus tard 30 jours après la conclusion de la vente si aucun délai n'a été convenu). Vous pouvez aussi venir chercher vos objets au magasin, sans frais de livraison : {{ c.shop_address }}, pendant nos heures d'ouverture.</p>
+  <p>Jusqu'à ce que vous les ayez reçus, les objets voyagent à nos risques. À la livraison, regardez-les en présence du livreur et signalez-nous tout dommage au plus vite, photos à l'appui.</p>
+</section>
+
+<section id="retractation" class="mt-12 scroll-mt-28">
+  <h2>Droit de rétractation</h2>
+  <p>Il s'applique aux achats conclus à distance, sur devis accepté par e-mail. Un achat conclu au magasin n'y donne pas droit. Voici les informations standardisées sur la rétractation, telles qu'elles figurent dans chaque devis.</p>
+  <blockquote>
+    <p>Vous avez le droit de vous rétracter du présent contrat sans donner de motif dans un délai de quatorze jours.</p>
+    <p>Le délai de rétractation expire 14 jours après le jour où vous-même, ou un tiers autre que le transporteur et désigné par vous, prend physiquement possession du bien (si vous achetez plusieurs objets livrés séparément : du dernier bien).</p>
+    <p>Pour exercer le droit de rétractation, vous devez nous notifier ({{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, {{ c.phone }}, {{ c.email }}) votre décision de rétractation du présent contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). Vous pouvez utiliser le <a href="#formulaire">modèle de formulaire de rétractation</a> mais ce n'est pas obligatoire. Vous pouvez également exercer votre droit de rétractation en ligne sur <a href="/retractation/">ateliersauvageheusy.be/retractation</a> (lien « {{ w.function_label }} » en bas de chaque page du site web). Si vous utilisez cette fonctionnalité en ligne, nous vous enverrons, immédiatement, un accusé de réception de la rétractation sur un support durable (par exemple, par courriel), y compris son contenu ainsi que la date et l'heure de sa soumission.</p>
+    <p>Pour que le délai de rétractation soit respecté, il suffit que vous transmettiez votre communication relative à l'exercice du droit de rétractation avant l'expiration du délai de rétractation.</p>
+    <h4>Effets de la rétractation</h4>
+    <p>En cas de rétractation de votre part du présent contrat, nous vous rembourserons tous les paiements reçus de vous, y compris les frais de livraison (à l'exception des frais supplémentaires découlant du fait que vous avez choisi, le cas échéant, un mode de livraison autre que le mode moins coûteux de livraison standard proposé par nous) sans retard excessif et, en tout état de cause, au plus tard quatorze jours à compter du jour où nous sommes informés de votre décision de rétractation du présent contrat. Nous procéderons au remboursement en utilisant le même moyen de paiement que celui que vous aurez utilisé pour la transaction initiale, sauf si vous convenez expressément d'un moyen différent; en tout état de cause, ce remboursement n'occasionnera pas de frais pour vous. Nous pouvons différer le remboursement jusqu'à ce que nous ayons reçu le bien ou jusqu'à ce que vous ayez fourni une preuve d'expédition du bien, la date retenue étant celle du premier de ces faits.</p>
+    <p>Vous devrez renvoyer ou rendre le bien, à nous-mêmes, sans retard excessif et, en tout état de cause, au plus tard 14 jours après que vous nous aurez communiqué votre décision de rétractation du présent contrat. Ce délai est réputé respecté si vous renvoyez le bien avant l'expiration du délai de quatorze jours.</p>
+    <p>Vous devrez prendre en charge les frais directs de renvoi du bien. Ces frais sont estimés à un maximum d'environ ... EUR (le montant indiqué dans votre devis).</p>
+    <p>Votre responsabilité n'est engagée qu'à l'égard de la dépréciation du bien résultant de manipulations autres que celles nécessaires pour établir la nature, les caractéristiques et le bon fonctionnement de ce bien.</p>
+  </blockquote>
+  <p>Nos meubles et grands objets ne peuvent normalement pas être renvoyés par la poste : leur renvoi peut coûter cher. Chaque devis en donne une estimation maximale, en général proche du prix de la livraison.</p>
+  <p class="mt-6"><a href="/retractation/" class="no-underline inline-block border border-stone-800 text-stone-800 px-6 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ w.function_label }}</a></p>
+
+  <h3 id="formulaire" class="scroll-mt-28">Modèle de formulaire de rétractation</h3>
+  <blockquote>
+    <p>(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat)</p>
+    <ul>
+      <li>À l'attention de {{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, {{ c.email }} :</li>
+      <li>Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de service (*) ci-dessous</li>
+      <li>Commandé le (*)/reçu le (*)</li>
+      <li>Nom du (des) consommateur(s)</li>
+      <li>Adresse du (des) consommateur(s)</li>
+      <li>Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier)</li>
+      <li>Date</li>
+    </ul>
+    <p>(*) Biffez la mention inutile.</p>
+  </blockquote>
+</section>
+
+<section id="garantie" class="mt-12 scroll-mt-28">
+  <h2>Garantie légale</h2>
+  <p>Comme tout achat d'un consommateur, au magasin ou à distance, nos objets bénéficient de la garantie légale de conformité de deux ans : nous répondons de tout défaut de conformité qui existait à la livraison et apparaît dans les deux ans.</p>
+  <p>Ce sont des objets anciens ou d'occasion : ils doivent être tels qu'on peut raisonnablement l'attendre d'un objet de ce type et de cet âge, et tels que nous les avons décrits. Les défauts connus que nous vous signalons avant la vente, et que vous acceptez expressément et séparément en achetant, ne sont pas des défauts de conformité.</p>
+  <p>Si un défaut apparaît, écrivez-nous au plus vite avec quelques photos et votre preuve d'achat : selon le cas, nous réparons ou remplaçons l'objet sans frais, ou vous obtenez une réduction de prix ou le remboursement.</p>
+  {% include guarantee-notice.html lang="fr" %}
+</section>
+
+<section id="reclamations" class="mt-12 scroll-mt-28">
+  <h2>Questions et réclamations</h2>
+  <p>Écrivez-nous à <a href="mailto:{{ c.email }}">{{ c.email }}</a> ou appelez-nous au <a href="tel:+32495292225">{{ c.phone }}</a> : nous cherchons une solution avec vous. Si nous n'y arrivons pas, vous pouvez vous adresser gratuitement au Service de médiation pour le consommateur, boulevard du Roi Albert II 8 boîte 1, 1000 Bruxelles, <a href="https://mediationconsommateur.be" rel="noopener" target="_blank">mediationconsommateur.be</a>.</p>
+  <p>Vendeur : {{ c.legal_name }}, {{ c.seat }}, numéro d'entreprise {{ c.number }}, {{ c.register }}. Magasin : {{ c.shop_name }}, {{ c.shop_address }}. Plus d'informations dans les <a href="/mentions/">mentions légales</a>.</p>
+</section>

@@ -1,0 +1,85 @@
+{% comment %}
+Dutch text of /nl/livraison-retours/. Keep in step with fr.html (sources there) and with the quote
+(assets/js/quote-compose.mjs, TEXTS.nl.model and .form). Withdrawal texts: Wetboek van economisch recht, Boek VI,
+Bijlagen 1 and 2 (Belgian Dutch version); labels "hier de overeenkomst herroepen" and "herroeping bevestigen"
+(art. VI.61/2). The site's Dutch copy says "je"; the legal model texts keep their "u".
+{% endcomment %}
+{% assign c = site.data.shop.company %}
+{% assign w = site.data.translations.nl.withdrawal %}
+<h1 class="font-serif text-3xl md:text-4xl text-stone-900">Levering, herroeping en garantie</h1>
+<p class="mt-4">Je kunt onze objecten in de winkel kopen, of op afstand: op aanvraag sturen we je een offerte en leveren we in België, Nederland, Duitsland, Frankrijk en Luxemburg. Op deze pagina lees je hoe een aankoop op afstand verloopt, en wat je rechten zijn.</p>
+
+<nav class="mt-6" aria-label="Op deze pagina">
+  <ul class="flex flex-wrap gap-x-5 uppercase tracking-widest text-xs">
+    <li><a href="#achat" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Op afstand kopen</a></li>
+    <li><a href="#livraison" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Levering</a></li>
+    <li><a href="#retractation" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Herroeping</a></li>
+    <li><a href="#garantie" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Garantie</a></li>
+    <li><a href="#reclamations" class="inline-block py-2.5 underline underline-offset-4 hover:text-stone-900">Klachten</a></li>
+  </ul>
+</nav>
+
+<section id="achat" class="mt-12 scroll-mt-28">
+  <h2>Op afstand kopen</h2>
+  <ol>
+    <li>Je kiest een of meer objecten in de <a href="/catalogue/">catalogus</a>, klikt op ‘Offerte aanvragen’ en vertelt ons waar je woont.</li>
+    <li>Binnen 5 werkdagen sturen we je een offerte per e-mail: de prijs van de objecten en van de levering, de staat van elk object en zijn bekende gebreken, de leveringstermijn, en de informatie op deze pagina.</li>
+    <li>Om te kopen, antwoord je op die e-mail dat je akkoord gaat met de offerte en, op een aparte regel, met de bekende gebreken die erin staan. De verkoop is gesloten zodra je akkoord ons bereikt.</li>
+    <li>We bevestigen de verkoop per e-mail, met de factuur. Je betaalt per overschrijving, daarna leveren we.</li>
+  </ol>
+  <p>Zolang de verkoop niet gesloten is, blijven de objecten te koop, in de winkel en op de website: wordt er intussen een verkocht, dan laten we het je weten en vervalt de offerte voor dat object.</p>
+  <p>De getoonde prijzen zijn inclusief btw. De levering is niet inbegrepen: de prijs hangt af van het object en het adres, en staat in de offerte.</p>
+</section>
+
+<section id="livraison" class="mt-12 scroll-mt-28">
+  <h2>Levering</h2>
+  <p>We leveren zelf of via een vervoerder, afhankelijk van het object en de afstand, binnen de termijn in de offerte (uiterlijk 30 dagen na het sluiten van de verkoop als er geen termijn is afgesproken). Je kunt je objecten ook in de winkel ophalen, zonder leveringskosten: {{ c.shop_address }}, tijdens onze openingsuren.</p>
+  <p>Tot je ze hebt ontvangen, reizen de objecten op ons risico. Bekijk ze bij de levering in het bijzijn van de bezorger en meld ons schade zo snel mogelijk, met foto's.</p>
+</section>
+
+<section id="retractation" class="mt-12 scroll-mt-28">
+  <h2>Herroepingsrecht</h2>
+  <p>Het geldt voor aankopen op afstand, op een offerte die je per e-mail aanvaardt. Een aankoop in de winkel geeft er geen recht op. Hieronder de informatie over herroeping, zoals ze in elke offerte staat.</p>
+  <blockquote>
+    <p>U heeft het recht om binnen een termijn van 14 dagen zonder opgave van redenen de overeenkomst te herroepen.</p>
+    <p>De herroepingstermijn verstrijkt 14 dagen na de dag waarop u of een door u aangewezen derde, die niet de vervoerder is, het goed fysiek in bezit krijgt (als u meerdere objecten koopt die afzonderlijk worden geleverd: het laatste goed).</p>
+    <p>Om het herroepingsrecht uit te oefenen, moet u ons ({{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, België, {{ c.phone }}, {{ c.email }}) via een ondubbelzinnige verklaring (bijvoorbeeld schriftelijk per post of e-mail) op de hoogte stellen van uw beslissing de overeenkomst te herroepen. U kunt hiervoor gebruikmaken van het bijgevoegde <a href="#formulaire">modelformulier voor herroeping</a>, maar bent hiertoe niet verplicht. U kunt uw herroepingsrecht ook online uitoefenen op <a href="/retractation/">ateliersauvageheusy.be/nl/retractation</a> (de link ‘{{ w.function_label }}’ onderaan elke pagina van de website). Indien u deze onlinefunctie gebruikt, sturen wij u onverwijld een ontvangstbevestiging van de herroeping op een duurzame gegevensdrager (bv. per e-mail), met vermelding van de inhoud en de datum en het tijdstip van indiening daarvan.</p>
+    <p>Om de herroepingstermijn na te leven volstaat het om uw mededeling betreffende uw uitoefening van het herroepingsrecht te verzenden voordat de herroepingstermijn is verstreken.</p>
+    <h4>Gevolgen van de herroeping</h4>
+    <p>Als u de overeenkomst herroept, ontvangt u alle betalingen die u tot op dat moment heeft gedaan, inclusief leveringskosten (met uitzondering van eventuele extra kosten ten gevolge van uw keuze voor een andere wijze van levering dan de door ons geboden goedkoopste standaard levering) onverwijld en in ieder geval niet later dan 14 dagen nadat wij op de hoogte zijn gesteld van uw beslissing de overeenkomst te herroepen, van ons terug. Wij betalen u terug met hetzelfde betaalmiddel als waarmee u de oorspronkelijke transactie heeft verricht, tenzij u uitdrukkelijk anderszins heeft ingestemd; in ieder geval zullen u voor zulke terugbetaling geen kosten in rekening worden gebracht. Wij mogen wachten met terugbetaling tot wij de goederen hebben teruggekregen, of u heeft aangetoond dat u de goederen heeft teruggezonden, al naar gelang welk tijdstip eerst valt.</p>
+    <p>U dient de goederen onverwijld, doch in ieder geval niet later dan 14 dagen na de dag waarop u het besluit de overeenkomst te herroepen aan ons heeft medegedeeld, aan ons terug te zenden of te overhandigen. U bent op tijd als u de goederen terugstuurt voordat de termijn van 14 dagen is verstreken.</p>
+    <p>De directe kosten van het terugzenden van de goederen komen voor uw rekening. De kosten worden geraamd op een maximum van ongeveer ... EUR (het bedrag in uw offerte).</p>
+    <p>U bent alleen aansprakelijk voor de waardevermindering van de goederen die het gevolg is van het gebruik van de goederen, dat verder gaat dan nodig is om de aard, de kenmerken en de werking van de goederen vast te stellen.</p>
+  </blockquote>
+  <p>Onze meubels en grote objecten kunnen normaal niet per post worden teruggestuurd, en terugsturen kan duur zijn. Elke offerte geeft een geschat maximum, meestal ongeveer de prijs van de levering.</p>
+  <p class="mt-6"><a href="/retractation/" class="no-underline inline-block border border-stone-800 text-stone-800 px-6 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ w.function_label }}</a></p>
+
+  <h3 id="formulaire" class="scroll-mt-28">Modelformulier voor herroeping</h3>
+  <blockquote>
+    <p>(dit formulier alleen invullen en terugzenden als u de overeenkomst wilt herroepen)</p>
+    <ul>
+      <li>Aan {{ c.legal_name }} ({{ c.shop_name }}), {{ c.shop_address }}, België, {{ c.email }}:</li>
+      <li>Ik/Wij (*) deel/delen (*) u hierbij mede dat ik/wij (*) onze overeenkomst betreffende de verkoop van de volgende goederen/levering van de volgende dienst (*) herroep/herroepen (*)</li>
+      <li>Besteld op (*)/Ontvangen op (*)</li>
+      <li>Naam/Namen consument(en)</li>
+      <li>Adres consument(en)</li>
+      <li>Handtekening van consument(en) (alleen wanneer dit formulier op papier wordt ingediend)</li>
+      <li>Datum</li>
+    </ul>
+    <p>(*) Doorhalen wat niet van toepassing is.</p>
+  </blockquote>
+</section>
+
+<section id="garantie" class="mt-12 scroll-mt-28">
+  <h2>Wettelijke garantie</h2>
+  <p>Zoals elke aankoop door een consument, in de winkel of op afstand, hebben onze objecten de wettelijke conformiteitsgarantie van twee jaar: we staan in voor elk conformiteitsgebrek dat bij de levering bestond en binnen twee jaar aan het licht komt.</p>
+  <p>Het gaat om oude of tweedehandse objecten: ze moeten zijn wat je redelijkerwijs mag verwachten van een object van die soort en die leeftijd, en zoals we ze hebben beschreven. De bekende gebreken die we je vóór de verkoop melden, en die je bij de aankoop uitdrukkelijk en afzonderlijk aanvaardt, zijn geen conformiteitsgebrek.</p>
+  <p>Komt er een gebrek aan het licht, schrijf ons dan zo snel mogelijk met enkele foto's en je aankoopbewijs: afhankelijk van het geval herstellen of vervangen we het object kosteloos, of krijg je een prijsvermindering of je geld terug.</p>
+  {% include guarantee-notice.html lang="nl" %}
+</section>
+
+<section id="reclamations" class="mt-12 scroll-mt-28">
+  <h2>Vragen en klachten</h2>
+  <p>Mail ons op <a href="mailto:{{ c.email }}">{{ c.email }}</a> of bel ons op <a href="tel:+32495292225">{{ c.phone }}</a>: we zoeken samen met je een oplossing. Lukt dat niet, dan kun je gratis terecht bij de Consumentenombudsdienst, Koning Albert II-laan 8 bus 1, 1000 Brussel, <a href="https://consumentenombudsdienst.be" rel="noopener" target="_blank">consumentenombudsdienst.be</a>.</p>
+  <p>Verkoper: {{ c.legal_name }}, {{ c.seat }}, ondernemingsnummer {{ c.number }}, {{ c.register }}. Winkel: {{ c.shop_name }}, {{ c.shop_address }}. Meer in de <a href="/mentions/">wettelijke vermeldingen</a>.</p>
+</section>
