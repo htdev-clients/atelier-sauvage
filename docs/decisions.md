@@ -10,6 +10,29 @@ same traps.
 
 ## 2026-12-15
 
+### Legal pages, withdrawal function and the shop's quote tool
+
+**Context.** Selling at a distance (a quote by email, a "yes" by email) brings the 14-day withdrawal right,
+the model withdrawal texts, the EU guarantee notice and fuller privacy information. Harold chose the
+2-year guarantee for every piece (no shorter second-hand period).
+
+**Decision.** `/livraison-retours/` (four languages) holds the conditions, `/retractation/` the online
+withdrawal function with its own Function, and `/outils/devis/` (French only) writes the quote email in the
+customer's language with every required text, the structured communication and the EPC QR code. Details:
+`quote-request-brief.md` section 3a.
+
+**Worth knowing.**
+- `lang-exclusive: [fr]` (with a hyphen) builds a page in one language only; `lang: fr` alone still
+  builds `/en/`, `/nl/` and `/de/` copies.
+- The withdrawal texts are the official model texts and sit in two places (`_includes/conditions/<lang>.html`
+  and `assets/js/quote-compose.mjs`): change both or neither, and never rephrase them.
+- The EU guarantee notice must not be edited (Reg. 2025/1960): the Commission's files are used as they come.
+  There is no English PNG, so English uses the SVG.
+- The structured communication goes in the EPC QR's structured remittance field, written
+  `+++123/4567/89012+++` (Febelfin). Scan it with real banking apps before launch.
+- `wrangler pages dev` refuses today's date as compatibility date (the local runtime is older): pass
+  `--compatibility-date 2026-04-01`.
+
 ### Quote requests before the shop
 
 **Context.** The full shop (Stripe, carriers, `ecommerce` branch) is too much for now: shipping is

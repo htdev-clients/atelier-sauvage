@@ -1,7 +1,8 @@
 # Quote requests ("Demander un devis"): brief
 
-**Status (2026-12-15):** phase 1 built on branch `devis` (previews only, not merged). Phases 2 and 3
-and the launch steps are open (section 7). The full shop (`ecommerce-brief.md`, branch `ecommerce`)
+**Status (2026-12-15):** phases 1 to 3 built on branch `devis` (previews only, not merged): the
+request list and form, the legal pages with the withdrawal function, and the shop's quote tool.
+Open: the launch steps and the checks before launch (section 7). The full shop (`ecommerce-brief.md`, branch `ecommerce`)
 stays parked as the later step.
 
 **Why.** Harold, 2026-12-15: a full e-commerce with integrated shipping is too complicated for
@@ -19,7 +20,7 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
 | 1 | List or one item per request | **A list** ("Ma demande"), several items per request |
 | 2 | How the emails go out | **Resend**, an account the shop (Harold's mum) creates |
 | 3 | Promises | Reply **within 5 working days**; no quote validity or hold promised; **no deposit** |
-| 4 | Guarantee on second-hand pieces: 1 or 2 years | **Open**: explained to Harold, waiting for his choice (section 4) |
+| 4 | Guarantee on second-hand pieces: 1 or 2 years | **2 years**, the legal default (no shorter period to agree with each buyer); known defects listed in the quote and accepted on a separate line (section 4) |
 | 5 | Countries | **BE, NL, DE, FR, LU** only |
 | 6 | Per-item pages | **Now** (built) |
 | 7 | Languages of the quote replies | **All four** (FR, EN, NL, DE) |
@@ -115,9 +116,15 @@ would make the dashboard's bindings read-only):
   `ateliersauvageheusy.be` verified (records on Cloudflare: `send` MX and SPF, DKIM on
   `resend._domainkey`; add DMARC `p=none` since none exists), a sending-only key restricted to that
   domain. Never Harold's HTDev Resend team, nor the Spread account on this machine.
+  **No invite needed:** the shop signs up (Google login with the shop's Gmail), creates one
+  full-access key and passes it to Harold through a one-time secret link; with it Harold adds the
+  domain (region `eu-west-1`), reads the DNS records, verifies, and creates the domain-restricted
+  sending key that goes into the Pages secret. The full-access key is then deleted. Client guide:
+  `business/client-guides/resend-compte-et-cle/` (HTDev folder).
+- **The shop's bank details** in `_data/shop.yml` `payment:` (account holder exactly as the bank
+  has it, IBAN, BIC): empty until Harold sends them; the tool warns while they are missing.
 - **Turnstile widget** on Harold's Cloudflare account, hostnames `ateliersauvageheusy.be` and
   `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages.
-- Tell MX Digital (Martin): a `Lead` event now counts requests, `ViewContent` fires on item pages.
 
 **Checked on 2026-12-15, on the preview** `devis.atelier-sauvage.pages.dev`: pages in four languages, the
 Function bundled with `quote/core.js`, a request from the browser (NL, phone width) stored in KV (no
@@ -134,6 +141,41 @@ addresses: no copy to the visitor without Workers Paid); Google Apps Script from
 (the shop's account must deploy it; quotas can change without notice); hosted form services (none
 emails the visitor on a free plan; most keep data in the US).
 
+## 3a. Legal pages and the shop's kit (phases 2 and 3, done on branch `devis`)
+
+| Piece | Files |
+|---|---|
+| `/livraison-retours/` (four languages): how a purchase works, delivery, withdrawal (the official model instructions filled in for the shop, a note on bulky items, the model form), the 2-year guarantee with the EU notice, complaints and mediation | `livraison-retours.html`, `_includes/conditions/{fr,en,nl,de}.html`, styles `.conditions` in `assets/css/input.css` |
+| The EU harmonised guarantee notice (Reg. 2025/1960): the Commission's files, unchanged (PNG for FR/NL/DE, SVG for EN: no English PNG), linked to full size and to Your Europe | `_includes/guarantee-notice.html`, `assets/img/legal/` |
+| `/retractation/`: the withdrawal function, labels of the law ("renoncer au contrat ici" / "confirmer la rétractation" and their NL, EN, DE versions) | `retractation.html`, `assets/js/withdrawal.js`, texts `withdrawal:` in `_data/translations.yml` |
+| Its Function: checks, Turnstile, KV `retractation:<id>` (kept 3 years), an email to the shop (Reply-To the customer) and the acknowledgement with date and time to the customer | `functions/api/retractation.js`, `quote/withdrawal.js`, shared request code `quote/net.js` |
+| `/outils/devis/` (French only, `noindex`, not linked): the shop fills in a quote (dimensions, condition, known defects, prices, delivery, return cost) and copies an email in the customer's language holding checklist A; the request email's "Préparer le devis" button opens it filled in | `outils/devis.html`, `assets/js/quote-tool.mjs`, `assets/js/quote-compose.mjs`, `quote/core.js` `toolLink` |
+| Payment: Belgian structured communication (base + mod 97) and the EPC QR code (EPC069-12 v002; the communication in the structured remittance field as `+++123/4567/89012+++`, Febelfin's rule) | `assets/js/payment.mjs`, vendored `assets/js/qrcode-generator-2.0.4.js` (MIT) |
+| Legal notice: RPM and court, a fuller privacy section (data, purposes and bases, recipients, transfers, retention, rights, the APD), Turnstile and `localStorage` in the cookie section | `mentions.html`, `mentions:` in `_data/translations.yml`, `_data/shop.yml` `company:` |
+| Footer links: "Livraison, retours et garantie", "Renoncer au contrat ici" | `_includes/footer.html` |
+
+**The withdrawal texts live in two places and must stay identical:** the page
+(`_includes/conditions/<lang>.html`) and the quote email (`quote-compose.mjs`, `model`); each block says so
+in a comment. They are the official model texts (Belgian CDE annexes 1 and 2 for FR and NL; the directive's
+annex I for EN and DE), filled in with the options for one or several goods, the online function, the
+refund held back until the goods are back, and the return cost. Do not rephrase them.
+
+**The guarantee in practice (Harold's decision 4):** 2 years on every consumer sale, in the shop as well as at a
+distance. A known defect is not covered only if it is described specifically and the buyer accepts it
+expressly and separately (ancien Code civil art. 1649ter §7, Dir. 2019/771 art. 7(5)): the quote lists defects
+per item and asks for a separate acceptance line. In the shop, the same goes on the receipt or invoice with the
+buyer's initials. Normal wear for the piece's age is judged by what a buyer can reasonably expect.
+
+**The shop poster:** the official A4 notice for the shop, `quote-request/affiche-garantie/garantie-legale-fr.pdf`
+(HTDev client folder; page 1 colour, page 2 black and white; NL, DE, EN next to it).
+
+**Checked on 2026-12-15, locally:** unit tests (`node --test quote/*.test.mjs`, 21 pass); `/api/retractation`
+with the Resend mock (both emails, Reply-To, idempotency keys, honeypot, missing fields, no Turnstile token); the
+page at phone width (labels, the done view's "15/12/2026 à 15:40 (heure belge)"); `/livraison-retours/` in four
+languages (titles, prefixed links, the notice image per language); the tool with a dummy IBAN (NL preview, the
+model texts with "120 EUR", the form, mediation, seller line) and its QR decoded with OpenCV (check digits
+right); `tools/responsive-audit` on the six new pages (tap targets fixed); no em-dash in the built pages.
+
 ## 4. Legal: these are distance sales
 
 Not legal advice: AI research on primary sources (SPF Economie, the Code, the directives), to be
@@ -149,20 +191,22 @@ checked by the shop or its adviser before launch.
   be charged.
 - **The quote is the offer** (Code civil art. 5.19); the contract is formed when the customer's "yes"
   reaches the shop (art. 5.21).
-- **Legal guarantee (decision 4, open):** a consumer buying from a business gets a legal guarantee of
-  conformity: the seller answers for defects that existed at delivery and show up within the period.
-  Two years by default; for second-hand goods it can be **one year**, but only if the quote says so
-  clearly and the customer accepts it before buying (ancien Code civil art. 1649quater). Known defects
-  must be listed and accepted (art. 1649ter §7); a blanket "sold as is" is void (art. 1649octies).
-  German buyers: the shorter period must be agreed expressly and separately (BGB §476(2)).
+- **Legal guarantee (decision 4: 2 years):** a consumer buying from a business gets a legal guarantee of
+  conformity, in the shop and at a distance: the seller answers for defects that existed at delivery and
+  show up within the period. Two years by default; for second-hand goods it could be one year if agreed
+  clearly before buying (ancien Code civil art. 1649quater): not used. Known defects must be described
+  specifically and accepted expressly and separately (art. 1649ter §7); a blanket "sold as is" is void
+  (art. 1649octies).
 - **The EU harmonised guarantee notice** (since 27 September 2026): prominent on the website, with a
   link to Your Europe, **and in the shop**. Needed even without the form.
 - **Two delivery options when delivering in Belgium** (VI.45/2): pickup in the shop counts as one.
-  The form has no pickup choice (Harold), so the quote replies say pickup is possible too, or name two
-  ways of delivering.
-- **Withdrawal function** ("renoncer au contrat ici", since 19 June 2026): required for contracts
-  concluded on an online interface. Email-concluded sales seem outside it (not confirmed). A small
-  page with the same Function is cheap: worth adding in phase 2.
+  The form has no pickup choice (Harold); every quote says the item can also be collected from the shop.
+- **Withdrawal function** ("renoncer au contrat ici", Dir. 2023/2673 art. 11a, CDE VI.61/2 since
+  14 August 2026): required for contracts concluded on an online interface. Email-concluded sales seem
+  outside it (not confirmed); built anyway (`/retractation/`, section 3a).
+- **Consumer mediation:** the Service de médiation pour le consommateur is named on the page and in each
+  quote. Joining it becomes mandatory for businesses on 1 January 2027 (law of 30 October 2026): a
+  launch step for the shop if it is not done by then.
 - **ODR link:** the EU platform closed on 20 July 2025; no link needed.
 - **VAT (accountant):** the margin-scheme question from the e-commerce brief is still open. For
   margin-scheme goods sold to consumers in other EU countries, VAT stays Belgian, on the margin (VAT
@@ -185,7 +229,7 @@ four languages):
 9. How to accept: reply "yes" to this email.
 10. After the yes: a confirmation by email (invoice), at the latest at delivery.
 
-**Checklist B: what the website must hold:**
+**Checklist B: what the website must hold** (all done in phase 2, section 3a; the poster is the shop's to print):
 1. Legal mentions: name, legal form, seat and shop addresses, enterprise number, RPM and court, email,
    phone (the RPM is missing today).
 2. Prices with VAT, plus "delivery on quote" (done: the line above the catalogue, the item pages).
@@ -214,14 +258,15 @@ is concluded by paying a link, the withdrawal-function rule may apply (section 4
 
 ## 7. Phases
 
-1. **Build on the branch, previews only:** done (section 3), preview to check.
-2. **Legal texts and pages** (about 1 to 1.5 days, then the shop's review): delivery and returns page
-   with the model form and withdrawal function, privacy and cookie notice, guarantee notice, RPM.
-   Needs decision 4. Goes live together with phase 1.
-3. **The shop's kit** (about half a day): the quote template following checklist A in four
-   languages, payment details with the structured communication and the QR.
-4. **Launch:** the shop's Resend account and domain records, the Turnstile widget, Pages settings,
-   then merge to `main`, which is a live deploy (Harold's yes).
+1. **Build on the branch, previews only:** done (section 3), preview checked.
+2. **Legal texts and pages:** done (section 3a). Goes live together with phase 1.
+3. **The shop's kit:** done (section 3a): the quote tool, the structured communication and the QR.
+4. **Launch** (later, Harold, 2026-12-15): the shop's Resend account (client guide) and domain records,
+   the Turnstile widget, Pages settings, the bank details in `shop.yml`; then the checks: a QR scanned
+   with two Belgian banking apps (the structured communication must land in the right field), the
+   pages on an iPhone, a real request and a withdrawal end to end on the preview with a test inbox,
+   the shop's read of the legal texts (or a blind review); the shop poster printed; then merge to `main`,
+   which is a live deploy (Harold's yes).
 
 Later, if useful: dimensions and weight on the site, a request log in a Sheet, then the full shop.
 
@@ -229,9 +274,9 @@ Running cost: €0 a month (Resend, Turnstile, Pages and KV free plans).
 
 ## 8. Open questions
 
-1. Decision 4: one-year guarantee on second-hand pieces, or two years.
-2. Accountant: margin-scheme VAT, how long to keep customer data.
-3. Whether to add the withdrawal function page (recommended, phase 2).
+1. Accountant: margin-scheme VAT, how long to keep customer data.
+2. The shop's bank details (holder, IBAN, BIC).
+3. Joining the consumer mediation service before 1 January 2027.
 
 ## 9. Sources (read 2026-12-15)
 
@@ -243,7 +288,11 @@ Running cost: €0 a month (Resend, Turnstile, Pages and KV free plans).
   ancien Code civil art. 1649ter, 1649quater, 1649octies (loi du 20 mars 2022); loi du 22 juillet 2026
   (harmonised notice, in force 27.09.2026); CSA art. 2:20; EDPB Guidelines 2/2019 §46-47; APD cookie
   checklist; EDPB Guidelines 2/2023; BGB §476; VAT Directive art. 35, 312, 315;
-  consumer-redress.ec.europa.eu (ODR closed 20.07.2025).
+  consumer-redress.ec.europa.eu (ODR closed 20.07.2025). Phase 2 (2026-12-15): Implementing Regulation
+  (EU) 2025/1960 and the Commission's notice files; Dir. 2019/771 art. 7(1)(d), 7(5) and recital 36;
+  Dir. 2023/2673 art. 11a; CDE VI.61/2 (loi du 19 juillet 2026) and annexes 1 and 2; Commission Notice
+  2021/C 525/01 §5.2 (bulky goods); mediationconsommateur.be; EPC069-12 v3.1 and Febelfin's guideline
+  on the structured communication in the EPC QR.
   Not confirmed: the withdrawal function's scope for email sales; Turnstile's consent exemption; the
   accounting retention period; NL, FR, LU guarantee rules.
 - **Shipping:** bpost 2026 price leaflet and packing guide; PostNL BE 2026 rate booklet; DPD, GLS, DHL
