@@ -1,0 +1,137 @@
+---
+layout: default
+permalink: /demande/
+i18n_key: quote
+nav_solid: true
+noindex: true
+sitemap: false
+---
+{% comment %}
+  The quote request: the visitor's list ("Ma demande", kept in the browser by assets/js/quote.js) and the
+  form, sent to functions/api/devis.js. Without JavaScript nothing here works, so the views start hidden
+  and the script shows the right one.
+{% endcomment %}
+{% assign t = site.data.translations[site.active_lang] %}
+{% assign q = t.quote %}
+
+<main class="bg-stone-50 min-h-screen pt-28 md:pt-32 pb-20" data-quote-page>
+  <div class="max-w-5xl mx-auto px-4 md:px-8">
+
+    <h1 class="font-serif text-3xl md:text-4xl text-stone-900">{{ q.heading }}</h1>
+
+    <div data-quote-empty class="hidden mt-8 max-w-2xl text-stone-600 leading-relaxed">
+      <p>{{ q.empty }}</p>
+      <a href="/catalogue/"
+         class="inline-block mt-8 border border-stone-800 text-stone-800 px-8 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ q.browse }}</a>
+    </div>
+
+    <div data-quote-success class="hidden mt-8 max-w-2xl" role="status">
+      <h2 tabindex="-1" class="font-serif text-2xl text-stone-900 outline-none">{{ q.success_heading }}</h2>
+      <p class="mt-4 text-stone-600 leading-relaxed">{{ q.success_body }}</p>
+      <p class="mt-4 text-stone-600 leading-relaxed">{{ q.on_sale_note }}</p>
+      <a href="/catalogue/"
+         class="inline-block mt-8 border border-stone-800 text-stone-800 px-8 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ q.browse }}</a>
+    </div>
+
+    <div data-quote-list-view class="hidden">
+      <p class="mt-4 max-w-2xl text-stone-600 leading-relaxed">{{ q.intro }}</p>
+
+      <div data-quote-notice role="alert" class="hidden mt-6 rounded-sm border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3"></div>
+
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-5 gap-10 md:gap-12">
+
+        <section class="md:col-span-2" aria-labelledby="quote-items-heading">
+          <h2 id="quote-items-heading" class="text-xs uppercase tracking-widest font-bold text-stone-500">{{ q.items_heading }}</h2>
+          <ul data-quote-items class="mt-4 divide-y divide-stone-200 border-y border-stone-200"></ul>
+          <a href="/catalogue/" data-quote-add-more
+             class="inline-block mt-4 text-xs uppercase tracking-widest underline underline-offset-4 text-stone-700 hover:text-stone-900">+ {{ q.add_more }}</a>
+        </section>
+
+        <section class="md:col-span-3" aria-labelledby="quote-form-heading">
+          <h2 id="quote-form-heading" class="text-xs uppercase tracking-widest font-bold text-stone-500">{{ q.form_heading }}</h2>
+
+          <form data-quote-form novalidate class="mt-4 space-y-5 text-sm text-stone-800">
+            <div>
+              <label for="quote-name" class="block font-medium">{{ q.name }} *</label>
+              <input id="quote-name" name="name" type="text" required maxlength="100" autocomplete="name"
+                     class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+            </div>
+
+            <div>
+              <label for="quote-email" class="block font-medium">{{ q.email }} *</label>
+              <input id="quote-email" name="email" type="email" required maxlength="200" autocomplete="email"
+                     class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+            </div>
+
+            <div>
+              <label for="quote-country" class="block font-medium">{{ q.country }} *</label>
+              <select id="quote-country" name="country" required autocomplete="country"
+                      class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800">
+                <option value="">{{ q.country_choose }}</option>
+                {% for code in site.data.shop.delivery_countries %}
+                <option value="{{ code }}">{{ q.countries[code] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-5 gap-3">
+              <div class="col-span-2">
+                <label for="quote-postcode" class="block font-medium">{{ q.postcode }} *</label>
+                <input id="quote-postcode" name="postcode" type="text" required maxlength="12" autocomplete="postal-code"
+                       class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+              </div>
+              <div class="col-span-3">
+                <label for="quote-town" class="block font-medium">{{ q.town }} *</label>
+                <input id="quote-town" name="town" type="text" required maxlength="100" autocomplete="address-level2"
+                       class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+              </div>
+            </div>
+
+            <div>
+              <label for="quote-message" class="block font-medium">{{ q.message }}</label>
+              <textarea id="quote-message" name="message" rows="4" maxlength="3000" placeholder="{{ q.message_hint | escape }}"
+                        class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800"></textarea>
+            </div>
+
+            {% comment %}Honeypot: hidden from people, filled by bots; the Function then drops the request.{% endcomment %}
+            <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+              <label for="quote-website">Website</label>
+              <input id="quote-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="cf-turnstile" data-sitekey="{{ site.turnstile_site_key }}" data-language="{{ site.active_lang }}" data-theme="light"></div>
+
+            <p class="text-xs text-stone-500">{{ q.required_legend }}</p>
+
+            <p data-quote-error role="alert" class="hidden rounded-sm border border-red-300 bg-red-50 text-red-800 px-4 py-3"></p>
+
+            <button type="submit"
+                    class="w-full sm:w-auto bg-stone-800 text-stone-50 px-8 py-4 uppercase text-xs tracking-widest font-bold hover:bg-stone-900 transition-colors disabled:opacity-50 disabled:cursor-wait">{{ q.submit }}</button>
+
+            <div class="space-y-2 pt-2 text-xs text-stone-500 leading-relaxed">
+              <p>{{ q.reply_note }}</p>
+              <p>{{ q.on_sale_note }}</p>
+              <p>{{ q.privacy_note }} <a href="/mentions/#donnees" class="underline underline-offset-2 hover:text-stone-900">{{ q.privacy_link }}</a></p>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <template id="quote-item-template">
+    <li class="py-4 flex gap-4 items-start">
+      <a data-link href="#" class="shrink-0 w-16 h-20 bg-stone-200 rounded-sm overflow-hidden">
+        <img data-img src="" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+      </a>
+      <div class="flex-1 min-w-0 text-sm">
+        <a data-link data-title href="#" class="block font-medium text-stone-900 leading-snug hover:underline underline-offset-2 line-clamp-3"></a>
+        <p class="mt-1 text-xs text-stone-500">{{ t.product.item_number }}&nbsp;<span data-number></span> &middot; <span data-price class="font-bold text-stone-700"></span></p>
+        <button type="button" data-remove class="mt-2 text-xs uppercase tracking-widest text-stone-500 hover:text-red-700 underline underline-offset-4">{{ q.remove }}</button>
+      </div>
+    </li>
+  </template>
+
+  <script type="application/json" id="quote-texts">{{ q | jsonify }}</script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</main>

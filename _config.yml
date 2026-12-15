@@ -10,6 +10,11 @@ baseurl: ""
 # Meta (Facebook) Pixel — loaded only after cookie consent (assets/js/cookie-consent.js).
 meta_pixel_id: "1719009352576992"
 
+# Cloudflare Turnstile (spam check on the quote request form, demande.html). This is Cloudflare's test
+# site key, which always passes: replace it with the real widget's site key before launch, and set the
+# matching TURNSTILE_SECRET_KEY on the Pages project (functions/api/devis.js).
+turnstile_site_key: "1x00000000000000000000AA"
+
 # Seasonal announcement banner on the homepage. When true, shows the holiday
 # banner (index.holiday translations) and hides Thursday from the opening hours.
 # Set to false to remove it after the summer schedule ends.
@@ -43,4 +48,5 @@ exclude:
   - scripts
   - workers
   - docs
+  - quote
   - TODO.md

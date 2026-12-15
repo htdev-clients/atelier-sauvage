@@ -1,0 +1,17 @@
+{% comment %}
+  "Demander un devis": puts the item in the visitor's list ("Ma demande") and opens /demande/.
+  assets/js/quote.js handles the click and shows "Dans votre demande" once the item is in the list.
+  include.size: "large" on the item page, small (default) on catalogue cards.
+{% endcomment %}
+{% assign t = site.data.translations[site.active_lang] %}
+{% if include.size == 'large' %}
+  {% assign quote_btn_classes = 'w-full sm:w-auto px-8 py-4 text-xs tracking-widest bg-stone-800 text-stone-50 hover:bg-stone-900' %}
+{% else %}
+  {% assign quote_btn_classes = 'w-full mt-3 px-1 py-2.5 text-[11px] leading-snug tracking-wider sm:tracking-widest text-stone-800 hover:bg-stone-800 hover:text-stone-50' %}
+{% endif %}
+<button type="button" data-quote-add="{{ include.item.number }}"
+        data-description="{{ include.item.description | strip | escape }}" data-price="{{ include.item.prix | strip | escape }}"
+        class="{{ quote_btn_classes }} inline-flex items-center justify-center gap-2 border border-stone-800 uppercase font-bold transition-colors">
+  <span data-label-add>{{ t.product.request_quote }}</span>
+  <span data-label-in class="hidden">{{ t.product.in_request }}&nbsp;&#10003;</span>
+</button>

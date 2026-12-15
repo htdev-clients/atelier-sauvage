@@ -11,8 +11,12 @@ document.addEventListener("DOMContentLoaded", () => {
     "shadow-sm",
   ];
 
+  // Pages without a dark photo header (item pages, /demande/) keep the scrolled look at the top too
+  // (data-solid, from page.nav_solid in _includes/navbar.html).
+  const solid = navbar.hasAttribute("data-solid");
+
   function handleScroll() {
-    if (window.scrollY > 50) {
+    if (solid || window.scrollY > 50) {
       navbar.classList.remove(...TOP_STATE);
       navbar.classList.add(...SCROLLED_STATE);
       if (navLogo) navLogo.classList.remove("brightness-0", "invert");

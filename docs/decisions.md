@@ -8,6 +8,36 @@ same traps.
 
 ---
 
+## 2026-12-15
+
+### Quote requests before the shop
+
+**Context.** The full shop (Stripe, carriers, `ecommerce` branch) is too much for now: shipping is
+not always feasible and the pieces vary from a vase to a sideboard. Harold wants visitors to ask for a
+quote and the shop to price delivery case by case.
+
+**Decision.** A list of items ("Ma demande", in `localStorage`) and a form on `/demande/`, sent to a
+Pages Function that stores the request in KV first, then emails the shop and the visitor through the
+shop's own Resend account. Email only (no WhatsApp choice), delivery only (no pickup choice), five
+countries, no "Réservé" status: items stay on sale until a sale is concluded. Item pages came with it
+(`/catalogue/<number>/`). Built on branch `devis` from `main`, not from `ecommerce`, which had drifted
+71 commits behind with conflicts around the lightbox. Full brief: `quote-request-brief.md`.
+
+**Worth knowing.**
+- Names, prices and sold status in the emails come from `/catalogue.json` (built by
+  `catalog_generator.rb`, read by the Function through `env.ASSETS`), never from the request.
+- Item pages use the plain group lightbox (`.gallery` + `a[data-lightbox]` with `data-size`), so
+  `lightbox.js` and its iPhone fixes did not change.
+- A page without a dark photo header sets `nav_solid: true` in its front matter, or the white navbar
+  text is invisible on the cream background.
+- Items get a page only when their number is plain letters and digits (`SAFE_NUMBER`); the others
+  keep a card without a link or button.
+- Local test: `wrangler pages dev _site --kv ATELIER_STORE --binding QUOTE_TO=... --binding
+  QUOTE_FROM=... --binding RESEND_API_KEY=x --binding RESEND_API_BASE=http://127.0.0.1:<port>` with a
+  small server that records `POST /emails`; without `TURNSTILE_SECRET_KEY` the Function uses
+  Cloudflare's always-pass test secret, except on the live hostnames (`isProduction` in
+  `quote/core.js`), where a missing setting fails every request instead.
+
 ## 2026-12-14
 
 ### Lightbox: photo sizes written in the page at build time
@@ -394,7 +424,7 @@ client folder's `.envrc`) now covers Workers and KV, so no token is minted for
 the occasion: `direnv exec . npx wrangler deploy` from the Worker's directory.
 CI's token is unchanged (Pages only).
 
-### E-commerce direction (decided, not built)
+### E-commerce direction (decided, not built; parked 2026-12-15 for quote requests)
 
 Stripe Checkout on the existing static site, with a cart, shipping by a
 specialist art carrier, Belgium at launch. Order state lives in **D1**, not KV,

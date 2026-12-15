@@ -39,12 +39,21 @@
     <span class="sr-only"> ({{ site.data.translations[site.active_lang].lightbox.open }})</span>
   </a>
 
-  <div class="mt-3 flex justify-between items-start text-sm text-stone-800">
+  <div class="mt-3 min-h-[2.5rem] flex justify-between items-start text-sm text-stone-800">
+    {% comment %}The description links to the item's own page (_layouts/product.html).{% endcomment %}
+    {% if include.item.has_page %}
+    <a href="/catalogue/{{ include.item.number }}/" class="font-medium line-clamp-2 pr-2 hover:underline underline-offset-2">{{ include.item.description | escape }}</a>
+    {% else %}
     <p class="font-medium line-clamp-2 pr-2">{{ include.item.description | escape }}</p>
+    {% endif %}
 
     {% unless status_cleaned == 'vendu' %}
     <span class="whitespace-nowrap font-bold text-stone-600">{{ include.item.prix }}&nbsp;€</span>
     {% endunless %}
   </div>
+
+  {% if include.item.has_page %}{% unless status_cleaned == 'vendu' %}
+  {% include quote-button.html item=include.item %}
+  {% endunless %}{% endif %}
 
 </div>

@@ -70,6 +70,16 @@
     window.fbq("track", "PageView");
     if (onCataloguePage()) {
       window.fbq("track", "ViewContent", { content_category: "catalogue" });
+    } else if (window.AS_PRODUCT) {
+      // An item's page (_layouts/product.html sets AS_PRODUCT).
+      var product = window.AS_PRODUCT;
+      window.fbq("track", "ViewContent", {
+        content_type: "product",
+        content_ids: [product.number],
+        content_category: product.category,
+        value: Number(product.price) || 0,
+        currency: "EUR"
+      });
     }
   }
 

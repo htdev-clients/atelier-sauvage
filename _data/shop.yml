@@ -41,3 +41,8 @@ temporary:
   closes: "18:00"
   label: "14h – 18h"
   notice_until: 2027-01-06
+
+# Countries the quote request form offers for delivery (ISO codes; names in
+# translations.<lang>.quote.countries). Also written into /catalogue.json, where
+# functions/api/devis.js reads the same list to check a request.
+delivery_countries: [BE, NL, DE, FR, LU]

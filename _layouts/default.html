@@ -7,6 +7,12 @@
   {% assign computed_title = t.meta.site_title %}
   {% assign computed_desc = t.meta.site_description %}
 {% endif %}
+{% comment %}Item pages (_layouts/product.html): the item's own name, description and photo.{% endcomment %}
+{% if page.item %}
+  {% assign item_name = page.item.description | strip | truncate: 70 %}
+  {% assign computed_title = item_name | append: ' – Atelier Sauvage' %}
+  {% assign computed_desc = page.item.description | strip | truncate: 110 | append: ' ' | append: t.product.page_description %}
+{% endif %}
 <!DOCTYPE html>
 <html lang="{{ site.active_lang }}" class="scroll-smooth">
 
@@ -14,8 +20,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-  <title>{{ computed_title }}</title>
-  <meta name="description" content="{{ computed_desc }}" />
+  <title>{{ computed_title | escape }}</title>
+  <meta name="description" content="{{ computed_desc | escape }}" />
 
   <meta name="keywords"
     content="Atelier Sauvage, Heusy, Verviers, objets vintage, mobilier design, galerie d'art, décoration, brocante, Liège, boutique, design intérieur" />
@@ -25,10 +31,10 @@
   <meta name="robots" content="{% if page.noindex %}noindex, follow{% else %}index, follow{% endif %}" />
 
 
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="{{ computed_title }}" />
-  <meta property="og:description" content="{{ computed_desc }}" />
-  <meta property="og:image" content="https://ateliersauvageheusy.be/assets/img/general/2000/facade-2000.jpg" />
+  <meta property="og:type" content="{% if page.item %}product{% else %}website{% endif %}" />
+  <meta property="og:title" content="{{ computed_title | escape }}" />
+  <meta property="og:description" content="{{ computed_desc | escape }}" />
+  <meta property="og:image" content="https://ateliersauvageheusy.be{% if page.item %}/assets/img/catalog/1400/{{ page.item.number }}-1400.webp{% else %}/assets/img/general/2000/facade-2000.jpg{% endif %}" />
   {% capture og_path %}{% if site.active_lang == site.default_lang %}{{ page.url }}{% else %}/{{ site.active_lang }}{{ page.url }}{% endif %}{% endcapture %}
   <meta property="og:url" content="https://ateliersauvageheusy.be{{ og_path | replace: '//', '/' }}" />
   <meta property="og:locale" content="{{ t.locale }}" />
@@ -179,6 +185,10 @@
   assets/js/lightbox.js.{% endcomment %}
   <script type="application/json" id="lightbox-i18n">{{ t.lightbox | jsonify }}</script>
   <script type="module" src="/assets/js/lightbox.js"></script>
+  {% comment %}The visitor's quote list ("Ma demande"): card and item-page buttons, the counter in the navbar,
+  and the /demande/ page. The page's language prefix for the links it builds.{% endcomment %}
+  <script type="application/json" id="quote-config">{"lang": {{ site.active_lang | jsonify }}, "prefix": "{% unless site.active_lang == site.default_lang %}/{{ site.active_lang }}{% endunless %}"}</script>
+  <script src="/assets/js/quote.js" defer></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/instagram-integration.js" defer></script>
   <script src="/assets/js/cookie-consent.js" defer></script>
