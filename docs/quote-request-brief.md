@@ -205,8 +205,10 @@ checked by the shop or its adviser before launch.
   14 August 2026): required for contracts concluded on an online interface. Email-concluded sales seem
   outside it (not confirmed); built anyway (`/retractation/`, section 3a).
 - **Consumer mediation:** the Service de médiation pour le consommateur is named on the page and in each
-  quote. Joining it becomes mandatory for businesses on 1 January 2027 (law of 30 October 2026): a
-  launch step for the shop if it is not done by then.
+  quote. From 1 January 2027 (reform announced by the government in July 2026, Belga/RetailDetail; no bill or
+  published law found on 2026-12-15) a business must take part when a consumer brings a complaint there, and
+  pays 250 EUR per admissible case (500 EUR for complex cases over 50,000 EUR); refusing: fine of 208 to 80,000 EUR. Nothing
+  to join beforehand: it matters only if a dispute reaches the service.
 - **ODR link:** the EU platform closed on 20 July 2025; no link needed.
 - **VAT (accountant):** the margin-scheme question from the e-commerce brief is still open. For
   margin-scheme goods sold to consumers in other EU countries, VAT stays Belgian, on the margin (VAT
@@ -276,7 +278,7 @@ Running cost: €0 a month (Resend, Turnstile, Pages and KV free plans).
 
 1. Accountant: margin-scheme VAT, how long to keep customer data.
 2. The shop's bank details (holder, IBAN, BIC).
-3. Joining the consumer mediation service before 1 January 2027.
+3. Consumer mediation reform of 1 January 2027: read the final text (contribution per case) once published.
 
 ## 9. Sources (read 2026-12-15)
 
