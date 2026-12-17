@@ -8,6 +8,34 @@ same traps.
 
 ---
 
+## 2026-12-17
+
+### Gemini may read the site: Google-Extended no longer blocked
+
+**Context.** A Google Business Profile email ("Prepare your website for AI
+search") prompted a second GEO check. Google's page on the token
+(developers.google.com/crawling/docs/google-extended, read 2026-12-17): it
+controls training *and* grounding in Google's generative AI products other than
+Search, so blocking it keeps Gemini from using the site to answer questions
+about the shop. Search, AI Overviews and AI Mode are not affected by it.
+
+**Decision (Harold).** robots.txt no longer blocks `Google-Extended`; being in
+Gemini's answers matters more to a local shop than staying out of training. The
+other training crawlers stay blocked.
+
+**Findings the same day (Cloudflare dashboard, not in this repo).**
+- The zone returns 403 to the `PerplexityBot` user agent (Perplexity's search
+  indexer), although robots.txt allows it; `Perplexity-User`, `OAI-SearchBot`,
+  `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, bingbot, Applebot and
+  DuckAssistBot get 200. The 2026-11-10 entry's "spoofed search-bot user agents
+  get 200" no longer holds for PerplexityBot.
+- Email Address Obfuscation is still on (footer email shows as
+  `[email protected]` without JavaScript).
+- Structured data unchanged and valid: Store/ArtGallery on every page,
+  ExhibitionEvent per event on `/evenements/`, all required fields present.
+
+---
+
 ## 2026-12-14
 
 ### Lightbox: photo sizes written in the page at build time
