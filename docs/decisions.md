@@ -23,6 +23,10 @@ registered seat reads "4802 Verviers", as in the company register, and the regis
 **Worth knowing.** When `devis` is merged, its versions of `mentions.html` and of the `mentions:` texts win: they cover
 the forms too.
 
+Meta's script also sends button clicks by itself (`SubscribedButtonClick`, with the button's text), seen on the live site
+on 2026-12-18 with sending blocked; the notice says so. It sends nothing to a browser that calls itself headless: test the
+Pixel in WebKit.
+
 ## 2026-12-17
 
 ### Gemini may read the site: Google-Extended no longer blocked
