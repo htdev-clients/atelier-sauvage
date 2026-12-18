@@ -29,8 +29,8 @@ other training crawlers stay blocked.
   `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, bingbot, Applebot and
   DuckAssistBot get 200. The 2026-11-10 entry's "spoofed search-bot user agents
   get 200" no longer holds for PerplexityBot.
-- Email Address Obfuscation is still on (footer email shows as
-  `[email protected]` without JavaScript).
+- Email Address Obfuscation was on (footer email shown as `[email protected]`
+  without JavaScript); turned off in the dashboard later the same day.
 - Structured data unchanged and valid: Store/ArtGallery on every page,
   ExhibitionEvent per event on `/evenements/`, all required fields present.
 
@@ -200,6 +200,9 @@ the 18h hours have ended.
 `until`). `index.hours_notice.text` may be a list, one paragraph per item. The
 Sundays and the closure are told by the notice only: the footer, the homepage
 hours and the Store JSON-LD keep the weekly hours (14h-17h from 20 December).
+
+**Changed 2026-12-18.** The shop opens on Thu 24 December after all, 14h-17h (its
+usual Thursday hours, so only the notice texts change); closed from 25 December.
 
 ---
 
