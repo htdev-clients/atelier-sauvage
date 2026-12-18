@@ -2,17 +2,17 @@
 // acknowledgement to the customer (their language), which must hold the statement and the date and time it was
 // received. Tested by quote/withdrawal.test.mjs. Client-facing texts: no em-dash (HTDev rule).
 
-import { FONT, esc, line, pickLang, text } from "./core.js";
+import { COMPANY, FONT, SIGNATURE, companyHtml, esc, line, pickLang, text } from "./core.js";
 
 const LIMITS = { name: 100, email: 200, contract: 500, message: 2000 };
 
 /**
- * Returns { record } when the statement is complete, { spam: true } for a filled honeypot, or { error, status }.
+ * Returns { record } when the statement is complete, or { error, status }. No honeypot here: a browser that fills
+ * the hidden field in would make the page say "received" for a statement nobody has. Turnstile keeps the bots out.
  * The statement holds what the law asks for: the name, what identifies the contract, the email for the acknowledgement.
  */
 export function checkWithdrawal(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return { error: "generic", status: 400 };
-  if (line(body.website, 200)) return { spam: true };
   const record = {
     lang: pickLang(body.lang),
     name: line(body.name, LIMITS.name),
@@ -45,7 +45,7 @@ const ACK = {
     email: "E-mail",
     contract: "Achat concerné",
     message: "Message",
-    next: "Nous vous écrivons très vite pour organiser le retour de l'objet et votre remboursement, qui interviendra au plus tard 14 jours après la réception de cette déclaration (nous pouvons attendre d'avoir récupéré l'objet, ou la preuve que vous l'avez renvoyé).",
+    next: "Nous vous écrivons très vite pour organiser la suite. Si votre achat donne droit à la rétractation et que le délai est respecté, nous vous remboursons au plus tard 14 jours après la réception de cette déclaration (nous pouvons attendre d'avoir récupéré l'objet, ou la preuve que vous l'avez renvoyé). De votre côté, si vous avez déjà reçu l'objet, renvoyez-le ou rapportez-le au plus tard 14 jours après l'envoi de cette déclaration.",
     keep: "Gardez cet e-mail : il prouve la date de votre rétractation.",
     bye: "À bientôt,",
   },
@@ -59,7 +59,7 @@ const ACK = {
     email: "Email",
     contract: "Purchase concerned",
     message: "Message",
-    next: "We will write to you shortly to arrange the return of the item and your refund, which will be made no later than 14 days after we received this statement (we may wait until we have the item back, or proof that you have sent it).",
+    next: "We will write to you shortly to arrange what comes next. If your purchase carries the right of withdrawal and the deadline is met, we will refund you no later than 14 days after we received this statement (we may wait until we have the item back, or proof that you have sent it). For your part, if you have already received the item, send it back or bring it back no later than 14 days after sending this statement.",
     keep: "Keep this email: it proves the date of your withdrawal.",
     bye: "Best wishes,",
   },
@@ -73,7 +73,7 @@ const ACK = {
     email: "E-mail",
     contract: "Betreffende aankoop",
     message: "Bericht",
-    next: "We schrijven je snel om de terugzending van het object en je terugbetaling te regelen. Je krijgt je geld uiterlijk 14 dagen na ontvangst van deze verklaring terug (we mogen wachten tot we het object terug hebben, of tot je aantoont dat je het hebt teruggestuurd).",
+    next: "We schrijven je snel om het vervolg te regelen. Als je aankoop recht geeft op herroeping en de termijn is nageleefd, betalen we je uiterlijk 14 dagen na ontvangst van deze verklaring terug (we mogen wachten tot we het object terug hebben, of tot je aantoont dat je het hebt teruggestuurd). Heb je het object al ontvangen, stuur het dan terug of breng het terug uiterlijk 14 dagen na het versturen van deze verklaring.",
     keep: "Bewaar deze e-mail: hij bewijst de datum van je herroeping.",
     bye: "Tot binnenkort,",
   },
@@ -87,13 +87,11 @@ const ACK = {
     email: "E-Mail",
     contract: "Betroffener Kauf",
     message: "Nachricht",
-    next: "Wir melden uns in Kürze, um die Rücksendung des Objekts und Ihre Erstattung zu regeln. Sie erhalten Ihr Geld spätestens 14 Tage nach Eingang dieser Erklärung zurück (wir können warten, bis wir das Objekt zurückerhalten haben oder Sie die Rücksendung nachgewiesen haben).",
+    next: "Wir melden uns in Kürze, um das Weitere zu regeln. Wenn für Ihren Kauf ein Widerrufsrecht besteht und die Frist eingehalten ist, erstatten wir Ihnen Ihr Geld spätestens 14 Tage nach Eingang dieser Erklärung (wir können warten, bis wir das Objekt zurückerhalten haben oder Sie die Rücksendung nachgewiesen haben). Wenn Sie das Objekt schon erhalten haben, senden oder bringen Sie es bitte spätestens 14 Tage nach dem Absenden dieser Erklärung zurück.",
     keep: "Bewahren Sie diese E-Mail auf: Sie belegt das Datum Ihres Widerrufs.",
     bye: "Bis bald,",
   },
 };
-
-const SIGNATURE = ["Atelier Sauvage", "Chaussée de Theux 59, 4802 Verviers", "ateliersauvageheusy.be"];
 
 function rows(pairs) {
   return pairs
@@ -121,6 +119,7 @@ export function withdrawalAck(record) {
 <p>${esc(t.next)}</p>
 <p>${esc(t.keep)}</p>
 <p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>")}</p>
+${companyHtml}
 </div>`;
   const textBody = [
     t.hello(r.name),
@@ -134,13 +133,22 @@ export function withdrawalAck(record) {
     "",
     t.bye,
     ...SIGNATURE,
+    "",
+    COMPANY,
   ].join("\n");
   return { subject: t.subject, html, text: textBody };
 }
 
-/** The shop's copy, in French. Reply-To is the customer. */
+/**
+ * The shop's copy, in French. Reply-To is the customer. Sent after the acknowledgement, so it says truthfully
+ * whether the customer got one (record.emailed.customer): the law asks for it without delay.
+ */
 export function withdrawalShopEmail(record) {
   const r = record;
+  const ack = r.emailed?.customer
+    ? "Le client a reçu un accusé de réception."
+    : "ATTENTION : l'accusé de réception n'a pas pu être envoyé au client. Réponds-lui aujourd'hui, en recopiant sa déclaration et la date ci-dessous : la loi demande de confirmer sans tarder.";
+  const todo = "À faire : vérifier que l'achat a été fait à distance et que le délai est respecté (14 jours après la réception de l'objet), lui répondre pour organiser le retour, puis le rembourser au plus tard 14 jours après cette date (livraison comprise ; tu peux attendre d'avoir récupéré l'objet, ou la preuve de son renvoi).";
   const when = receivedLabel(r.receivedAt, "fr");
   const pairs = [
     ["Reçue", when],
@@ -151,12 +159,12 @@ export function withdrawalShopEmail(record) {
     ["Langue", r.lang],
   ];
   const html = `<div style="${FONT}">
-<p><b>Rétractation reçue sur le site web.</b> Le client a reçu un accusé de réception. À faire : lui répondre pour organiser le retour, puis le rembourser au plus tard 14 jours après cette date (livraison comprise ; tu peux attendre d'avoir récupéré l'objet, ou la preuve de son renvoi).</p>
+<p><b>Rétractation reçue sur le site web.</b> ${esc(ack)} ${esc(todo)}</p>
 <table style="border-collapse:collapse;${FONT}">${rows(pairs)}</table>
 <p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit directement à ${esc(r.name)} (${esc(r.email)}). Référence : ${esc(r.id || "")}</p>
 </div>`;
   const textBody = [
-    "Rétractation reçue sur le site web. Le client a reçu un accusé de réception. À faire : lui répondre pour organiser le retour, puis le rembourser au plus tard 14 jours après cette date (livraison comprise ; tu peux attendre d'avoir récupéré l'objet, ou la preuve de son renvoi).",
+    `Rétractation reçue sur le site web. ${ack} ${todo}`,
     "",
     ...pairs.filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`),
     "",

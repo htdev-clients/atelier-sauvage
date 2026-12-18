@@ -6,15 +6,19 @@
 // 1. checks the statement (quote/withdrawal.js): name, email, which purchase;
 // 2. Cloudflare Turnstile (spam check), as on /api/devis;
 // 3. stores it in KV (ATELIER_STORE, key "retractation:<yyyymmdd-hhmmss-xxxxxx>", kept 3 years) before any email;
-// 4. emails the shop (French, Reply-To = the customer), then the acknowledgement to the customer (their language,
-//    with the statement and the date and time it was received). The page shows the same acknowledgement, so the
-//    customer keeps it even if their email fails.
+// 4. emails the acknowledgement to the customer first (their language, with the statement and the date and time it was
+//    received: the law wants it without delay), then the shop (French, Reply-To = the customer), whose email says
+//    whether the acknowledgement went out. Each is tried twice.
+//
+// The answer is "ok" as soon as the statement is somewhere: stored, acknowledged or in the shop's mailbox. It also
+// says what went out, so the page never claims more: `emailed` (acknowledgement) and `notified` (the shop). An error
+// means the statement reached nobody, and the page then gives the email address, which is enough to withdraw.
 //
 // Settings: the same as /api/devis (QUOTE_TO, QUOTE_FROM, RESEND_API_KEY, TURNSTILE_SECRET_KEY); on the live site
 // a missing one fails the request rather than skipping the spam check or dropping the email.
 
 import { isProduction } from "../../quote/core.js";
-import { TURNSTILE_TEST_SECRET, fail, json, newId, sendEmail, turnstileOk } from "../../quote/net.js";
+import { TURNSTILE_TEST_SECRET, fail, json, newId, sendEmailWithRetry, turnstileOk } from "../../quote/net.js";
 import { checkWithdrawal, withdrawalShopEmail, withdrawalAck } from "../../quote/withdrawal.js";
 
 const RETENTION_SECONDS = 3 * 365 * 24 * 3600;
@@ -31,7 +35,6 @@ export const onRequestPost = async ({ request, env }) => {
   }
 
   const checked = checkWithdrawal(body);
-  if (checked.spam) return json({ ok: true });
   if (checked.error) return fail(checked.error, checked.status);
 
   const live = isProduction(new URL(request.url).hostname);
@@ -70,24 +73,25 @@ export const onRequestPost = async ({ request, env }) => {
   if (!emailOn) {
     if (!stored) return fail("generic", 500);
     console.warn("retractation: emails not configured, stored only", id);
-    return json({ ok: true, id, receivedAt: iso, emailed: false });
+    return json({ ok: true, id, receivedAt: iso, emailed: false, notified: false });
   }
 
   const from = `Atelier Sauvage <${env.QUOTE_FROM}>`;
   try {
-    await sendEmail(env, `${id}-shop`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...withdrawalShopEmail(record) });
-    record.emailed.shop = true;
-  } catch (err) {
-    console.error("retractation: shop email failed", id, err);
-    return fail("generic", 502);
-  }
-
-  try {
-    await sendEmail(env, `${id}-customer`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...withdrawalAck(record) });
+    await sendEmailWithRetry(env, `${id}-customer`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...withdrawalAck(record) });
     record.emailed.customer = true;
   } catch (err) {
     console.error("retractation: acknowledgement email failed", id, err);
   }
+
+  try {
+    await sendEmailWithRetry(env, `${id}-shop`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...withdrawalShopEmail(record) });
+    record.emailed.shop = true;
+  } catch (err) {
+    console.error("retractation: shop email failed", id, err);
+  }
+
+  if (!stored && !record.emailed.customer && !record.emailed.shop) return fail("generic", 502);
 
   if (stored) {
     try {
@@ -96,6 +100,6 @@ export const onRequestPost = async ({ request, env }) => {
       console.error("retractation: KV update failed", id, err);
     }
   }
-  return json({ ok: true, id, receivedAt: iso, emailed: record.emailed.customer });
+  return json({ ok: true, id, receivedAt: iso, emailed: record.emailed.customer, notified: record.emailed.shop });
 };
 

@@ -191,9 +191,10 @@ const VISITOR = {
     received: "Merci pour votre demande de devis. Nous l'avons bien reçue, pour ces objets :",
     number: "n°",
     delivery: "Livraison vers :",
-    next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables, avec un prix ou pour chercher une solution ensemble.",
+    next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables (plus tard pendant nos fermetures), avec un prix ou pour chercher une solution ensemble.",
     onSale: "Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site.",
     reply: "Pour compléter votre demande, il suffit de répondre à cet e-mail.",
+    notice: "En pièce jointe : la notice officielle de l'Union européenne sur la garantie légale de conformité.",
     bye: "À bientôt,",
   },
   en: {
@@ -202,9 +203,10 @@ const VISITOR = {
     received: "Thank you for your quote request. We have received it, for these pieces:",
     number: "no.",
     delivery: "Delivery to:",
-    next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days, with a price or to look for a solution together.",
+    next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days (later when we are closed), with a price or to look for a solution together.",
     onSale: "Until the sale is agreed, the pieces stay on sale, in the shop and on the site.",
     reply: "To add anything to your request, simply reply to this email.",
+    notice: "Attached: the official European Union notice on the legal guarantee of conformity.",
     bye: "Best wishes,",
   },
   nl: {
@@ -213,9 +215,10 @@ const VISITOR = {
     received: "Bedankt voor je offerteaanvraag. We hebben je aanvraag goed ontvangen, voor deze objecten:",
     number: "nr.",
     delivery: "Levering naar:",
-    next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen, met een prijs of om samen een oplossing te zoeken.",
+    next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen (later tijdens onze sluitingsperiodes), met een prijs of om samen een oplossing te zoeken.",
     onSale: "Zolang de verkoop niet rond is, blijven de objecten te koop, in de winkel en op de site.",
     reply: "Wil je nog iets toevoegen? Antwoord gewoon op deze e-mail.",
+    notice: "In bijlage: de officiële kennisgeving van de Europese Unie over de wettelijke conformiteitsgarantie.",
     bye: "Tot binnenkort,",
   },
   de: {
@@ -224,17 +227,31 @@ const VISITOR = {
     received: "Vielen Dank für Ihre Angebotsanfrage. Wir haben sie erhalten, für diese Objekte:",
     number: "Nr.",
     delivery: "Lieferung nach:",
-    next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen, mit einem Preis oder um gemeinsam eine Lösung zu finden.",
+    next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen (später, wenn wir geschlossen haben), mit einem Preis oder um gemeinsam eine Lösung zu finden.",
     onSale: "Solange der Kauf nicht abgeschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website.",
     reply: "Möchten Sie etwas ergänzen? Antworten Sie einfach auf diese E-Mail.",
+    notice: "Im Anhang: die offizielle Mitteilung der Europäischen Union über das gesetzliche Gewährleistungsrecht.",
     bye: "Bis bald,",
   },
 };
 
-const SIGNATURE = ["Atelier Sauvage", "Chaussée de Theux 59, 4802 Verviers", "ateliersauvageheusy.be"];
+// The emails the website sends end with the shop and, as company law asks (CSA art. 2:20), the company behind it.
+// Keep the company line in step with _data/shop.yml (company).
+export const SIGNATURE = ["Atelier Sauvage", "Chaussée de Theux 59, 4802 Verviers", "ateliersauvageheusy.be"];
+export const COMPANY = "HAMAPA SRL · Avenue Prince Baudouin 19, 4802 Heusy · BE 1000.380.596 · RPM Liège, division Verviers";
+export const companyHtml = `<p style="margin:20px 0 0;color:#78716c;font-size:13px">${esc(COMPANY)}</p>`;
 
-/** The visitor's copy, in their language. Reply-To is the shop. */
-export function visitorEmail(record) {
+/** The EU notice on the legal guarantee (Regulation (EU) 2025/1960), attached to the visitor's copy. */
+export const noticeFile = (lang) => {
+  const l = pickLang(lang);
+  return {
+    path: `/assets/legal/garantie-legale-${l}.pdf`,
+    filename: { fr: "Garantie légale.pdf", en: "Legal guarantee.pdf", nl: "Wettelijke garantie.pdf", de: "Gewährleistung.pdf" }[l],
+  };
+};
+
+/** The visitor's copy, in their language. Reply-To is the shop. `notice`: the EU notice is attached. */
+export function visitorEmail(record, { notice = false } = {}) {
   const r = record;
   const t = VISITOR[r.lang] || VISITOR.fr;
   const country = (COUNTRIES[r.lang] || COUNTRIES.fr)[r.country] || r.country;
@@ -255,7 +272,9 @@ export function visitorEmail(record) {
 <p>${esc(t.next)}</p>
 <p>${esc(t.onSale)}</p>
 <p>${esc(t.reply)}</p>
-<p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>").replace("ateliersauvageheusy.be", `<a href="${SITE}${r.lang === "fr" ? "" : `/${r.lang}`}/" style="color:#292524">ateliersauvageheusy.be</a>`)}</p>
+${notice ? `<p>${esc(t.notice)}</p>
+` : ""}<p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>").replace("ateliersauvageheusy.be", `<a href="${SITE}${r.lang === "fr" ? "" : `/${r.lang}`}/" style="color:#292524">ateliersauvageheusy.be</a>`)}</p>
+${companyHtml}
 </div>`;
 
   const textBody = [
@@ -270,9 +289,12 @@ export function visitorEmail(record) {
     t.onSale,
     "",
     t.reply,
+    ...(notice ? ["", t.notice] : []),
     "",
     t.bye,
     ...SIGNATURE,
+    "",
+    COMPANY,
   ].join("\n");
 
   return { subject: t.subject, html, text: textBody };

@@ -22,23 +22,23 @@ as amended by Directive (EU) 2023/2673 (labels "withdraw from contract here" and
   <h2>Buying at a distance</h2>
   <ol>
     <li>Choose one or more pieces in the <a href="/catalogue/">catalogue</a>, click "Request a quote" and tell us where you live.</li>
-    <li>Within 5 working days, we tell you by email whether delivery is possible. If it is not, we look for a solution with you. If it is, you receive a quote: the price of the pieces and of delivery, the condition of each piece and its known defects, the delivery time, and the information on this page.</li>
-    <li>To buy, reply to that email saying that you accept the quote and, on a separate line, the known defects it describes. The sale is concluded when your acceptance reaches us.</li>
-    <li>We confirm the sale by email, with the invoice. You pay by bank transfer, then we deliver.</li>
+    <li>Within 5 working days (later when we are closed), we tell you by email whether delivery is possible. If it is not, we look for a solution with you. If it is, you receive a quote: the price of the pieces and of delivery, the condition of each piece and its known defects, the delivery time, and the information on this page.</li>
+    <li>To buy, reply to that email saying that you accept the quote, with delivery or collecting the pieces from the shop, and, on a separate line, the known defects it describes.</li>
+    <li>We check that the pieces are still available and confirm the sale by email, with the invoice. The sale is concluded at that moment: until then, neither you nor we are bound. You then pay by bank transfer, and we deliver.</li>
   </ol>
-  <p>Until the sale is concluded, the pieces stay on sale, in the shop and on the website: if one of them is sold in the meantime, we let you know and the quote lapses for it.</p>
+  <p>Until the sale is concluded, the pieces stay on sale, in the shop and on the website: if one of them is sold in the meantime, we let you know and can send you a new quote for the others.</p>
   <p>Prices shown include VAT. Delivery is not included: its price depends on the piece and the address, and is given in the quote.</p>
 </section>
 
 <section id="livraison" class="mt-12 scroll-mt-28">
   <h2>Delivery</h2>
   <p>Delivery is not guaranteed: we look at each request individually, depending on the piece (size, weight, fragility) and the address. Once we have sent you a quote and the sale is concluded, we deliver ourselves or through a carrier, depending on the piece and the distance, within the time given in the quote (no later than 30 days after the sale is concluded if no time was agreed). You can also collect your pieces from the shop, with no delivery charge: {{ c.shop_address }}, during our opening hours.</p>
-  <p>Until you have received them, the pieces travel at our risk. On delivery, look them over in front of the driver and tell us about any damage as soon as possible, with photos.</p>
+  <p>Until you have received them, the pieces travel at our risk, unless you hire a carrier yourself. On delivery, look them over in front of the driver and tell us about any damage as soon as possible, with photos.</p>
 </section>
 
 <section id="retractation" class="mt-12 scroll-mt-28">
   <h2>Right of withdrawal</h2>
-  <p>It applies to purchases concluded at a distance, on a quote accepted by email. A purchase concluded in the shop does not carry it. Below is the information on withdrawal, as it appears in every quote.</p>
+  <p>It applies to purchases concluded at a distance, on a quote accepted by email, by a consumer (a person buying for private use). You can use it as soon as the sale is concluded, without waiting for delivery. A purchase concluded in the shop does not carry it. Below is the information on withdrawal, as it appears in every quote.</p>
   <blockquote>
     <p>You have the right to withdraw from this contract within 14 days without giving any reason.</p>
     <p>The withdrawal period will expire after 14 days from the day on which you acquire, or a third party other than the carrier and indicated by you acquires, physical possession of the goods (if you buy several pieces delivered separately: of the last good).</p>
@@ -71,7 +71,7 @@ as amended by Directive (EU) 2023/2673 (labels "withdraw from contract here" and
 
 <section id="garantie" class="mt-12 scroll-mt-28">
   <h2>Legal guarantee</h2>
-  <p>Like any consumer purchase, in the shop or at a distance, our pieces come with the two-year legal guarantee of conformity: we are liable for any lack of conformity that existed at delivery and becomes apparent within two years.</p>
+  <p>Like any consumer purchase, in the shop or at a distance, our pieces come with the two-year legal guarantee of conformity: if a defect was already there when you received the piece, even if it could not be seen, and it appears within two years, we are liable for it. A defect that appears within that time is presumed to have been there from delivery, unless proven otherwise, or unless that is incompatible with the nature of the piece or of the defect, taking into account in particular that the piece is second-hand.</p>
   <p>These are old or second-hand pieces: they must be what can reasonably be expected of a piece of that kind and age, and as we described them. The known defects we tell you about before the sale, and that you expressly and separately accept when buying, are not a lack of conformity.</p>
   <p>If a defect appears, write to us as soon as possible with a few photos and your proof of purchase: depending on the case, we repair or replace the piece free of charge, or you get a price reduction or a refund.</p>
   {% include guarantee-notice.html lang="en" %}
@@ -80,5 +80,6 @@ as amended by Directive (EU) 2023/2673 (labels "withdraw from contract here" and
 <section id="reclamations" class="mt-12 scroll-mt-28">
   <h2>Questions and complaints</h2>
   <p>Email us at <a href="mailto:{{ c.email }}">{{ c.email }}</a> or call us on <a href="tel:+32495292225">{{ c.phone }}</a>: we will look for a solution with you. If we cannot find one, you can turn, free of charge, to the Belgian Consumer Mediation Service, Boulevard du Roi Albert II 8 box 1, 1000 Brussels, <a href="https://consumerombudsman.be" rel="noopener" target="_blank">consumerombudsman.be</a>.</p>
+  <p>Belgian law applies to our sales. If you live in another country, you also keep the protection of that country's mandatory rules.</p>
   <p>Seller: {{ c.legal_name }}, {{ c.seat }}, company number {{ c.number }}, {{ c.register }}. Shop: {{ c.shop_name }}, {{ c.shop_address }}. More in the <a href="/mentions/">legal notice</a>.</p>
 </section>

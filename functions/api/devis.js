@@ -6,7 +6,9 @@
 // 3. Stores the request in KV (ATELIER_STORE, key "devis:<yyyymmdd-hhmmss-xxxxxx>", kept a year) before any email, so
 //    nothing is lost if an email fails.
 // 4. Emails the shop (French, Reply-To = the visitor) and the visitor (their language, Reply-To = the shop)
-//    through Resend, when RESEND_API_KEY, QUOTE_FROM and QUOTE_TO are set. If the shop's email fails, the
+//    through Resend, when RESEND_API_KEY, QUOTE_FROM and QUOTE_TO are set, each with one retry. The visitor's copy
+//    carries the EU notice on the legal guarantee as a PDF (assets/legal/), which the law asks for on a durable
+//    medium before a distance sale. If the shop's email fails, the
 //    visitor is told it did not go through (it stays in KV), rather than waiting for an answer that will
 //    never come.
 //
@@ -21,8 +23,8 @@
 //                         secret, and the live site refuses every request
 //   RESEND_API_BASE       optional, for local tests only
 
-import { checkRequest, isProduction, shopEmail, visitorEmail } from "../../quote/core.js";
-import { TURNSTILE_TEST_SECRET, fail, json, newId, sendEmail, turnstileOk } from "../../quote/net.js";
+import { checkRequest, isProduction, noticeFile, shopEmail, visitorEmail } from "../../quote/core.js";
+import { TURNSTILE_TEST_SECRET, fail, json, newId, sendEmailWithRetry, siteAttachment, turnstileOk } from "../../quote/net.js";
 
 const RETENTION_SECONDS = 365 * 24 * 3600;
 const MAX_BODY = 20_000;
@@ -94,16 +96,23 @@ export const onRequestPost = async ({ request, env }) => {
   const from = `Atelier Sauvage <${env.QUOTE_FROM}>`;
   try {
     const mail = shopEmail(record, { origin: new URL(request.url).origin });
-    await sendEmail(env, `${id}-shop`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...mail });
+    await sendEmailWithRetry(env, `${id}-shop`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...mail });
     record.emailed.shop = true;
   } catch (err) {
     console.error("devis: shop email failed", id, err);
     return fail("generic", 502);
   }
 
+  let attachments = [];
   try {
-    const mail = visitorEmail(record);
-    await sendEmail(env, `${id}-visitor`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...mail });
+    const { path, filename } = noticeFile(record.lang);
+    attachments = [await siteAttachment(env, request.url, path, filename)];
+  } catch (err) {
+    console.error("devis: guarantee notice unreadable, copy sent without it", id, err);
+  }
+  try {
+    const mail = visitorEmail(record, { notice: attachments.length > 0 });
+    await sendEmailWithRetry(env, `${id}-visitor`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...mail, ...(attachments.length ? { attachments } : {}) });
     record.emailed.visitor = true;
   } catch (err) {
     // The shop has the request; the visitor only misses their copy.

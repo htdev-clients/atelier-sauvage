@@ -55,7 +55,8 @@
     }
   }
   function track(event, params) {
-    if (typeof window.fbq === "function") {
+    var consent = window.AS_CONSENT;
+    if (typeof window.fbq === "function" && consent && consent.granted && consent.granted()) {
       try { window.fbq("track", event, params || {}); } catch (e) { /* ignore */ }
     }
   }

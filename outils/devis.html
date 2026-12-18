@@ -11,9 +11,9 @@ lang-exclusive: [fr]
 {% comment %}
   The shop's quote tool (French only, not linked from the site). The shop opens it from the "Préparer le devis"
   button of a request email (functions/api/devis.js, quote/core.js toolLink), which fills it in through the URL
-  fragment. It writes the quote email in the customer's language (assets/js/quote-compose.mjs), with the bank
-  transfer details, a structured communication and the EPC QR code (assets/js/payment.mjs). Nothing is sent or
-  stored: the shop copies the email into Gmail and replies to the request.
+  fragment. It writes the quote email in the customer's language (assets/js/quote-compose.mjs). The bank transfer
+  (structured communication, EPC QR code: assets/js/payment.mjs) is for the confirmation email, after the customer's
+  yes. Nothing is sent or stored: the shop copies the email into Gmail and replies to the request.
 {% endcomment %}
 {% assign p = site.data.shop.payment %}
 {% assign c = site.data.shop.company %}
@@ -23,14 +23,15 @@ lang-exclusive: [fr]
     <h1 class="font-serif text-3xl md:text-4xl text-stone-900">Préparer un devis</h1>
     <p class="mt-3 max-w-3xl text-stone-600 leading-relaxed text-sm">
       Remplis les cases, puis copie l'e-mail : dans Gmail, ouvre la demande, clique <b>Répondre</b> et colle-le.
-      L'e-mail est écrit dans la langue du client. Tes textes (dimensions, état, défauts) restent comme tu les écris :
-      pour un client néerlandophone ou germanophone, écris-les en anglais si tu peux.
+      L'e-mail est écrit dans la langue du client. Tes textes (dimensions, état, défauts) ne sont pas traduits :
+      écris-les dans la langue du client (traduis-les d'abord), pour qu'il comprenne ce qu'il accepte. Les défauts que
+      tu n'écris pas ici, ou qu'il ne comprend pas, restent à ta charge.
     </p>
 
     {% if p.iban == empty or p.holder == empty or p.iban == nil or p.holder == nil %}
     <p class="mt-4 max-w-3xl rounded-sm border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3">
       Les coordonnées bancaires ne sont pas encore dans le site (<code>_data/shop.yml</code>, <code>payment</code>) :
-      l'e-mail n'aura ni IBAN ni QR code.
+      le QR code pour le virement ne peut pas encore être fait.
     </p>
     {% endif %}
 
@@ -87,10 +88,22 @@ lang-exclusive: [fr]
         </fieldset>
 
         <fieldset class="space-y-2">
-          <legend class="text-xs uppercase tracking-widest font-bold text-stone-500">Le paiement</legend>
+          <legend class="text-xs uppercase tracking-widest font-bold text-stone-500">Après l'accord du client : le virement</legend>
+          <p class="text-xs text-stone-500">Ces informations ne sont pas dans le devis. Quand le client a accepté, vérifie que les objets sont toujours là, puis confirme-lui la vente par e-mail avec la facture, tes coordonnées bancaires, cette communication et, si tu veux, le QR code.</p>
+          <label class="block">Le client paie
+            <select name="pay_total" class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2">
+              <option value="delivery">Avec la livraison</option>
+              <option value="pickup">Sans livraison (il vient au magasin)</option>
+            </select>
+          </label>
+          <p>Montant : <b data-tool-pay-total></b></p>
           <p>Communication structurée : <b data-tool-comm class="font-mono"></b>
             <button type="button" data-tool-new-comm class="ml-2 text-xs underline underline-offset-4">En faire une autre</button></p>
           <p class="text-xs text-stone-500">Une par devis : elle permet de reconnaître le virement sur le compte. Note-la avec la demande.</p>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" data-tool-copy="qr" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Copier le QR code</button>
+            <a data-tool-qr-download download="virement.png" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Télécharger le QR code</a>
+          </div>
         </fieldset>
       </div>
 
@@ -101,8 +114,6 @@ lang-exclusive: [fr]
           <div class="flex flex-wrap gap-2">
             <button type="button" data-tool-copy="email" class="px-4 py-2.5 bg-stone-800 text-stone-50 text-xs uppercase tracking-widest font-bold">Copier l'e-mail</button>
             <button type="button" data-tool-copy="subject" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Copier l'objet</button>
-            <button type="button" data-tool-copy="qr" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Copier le QR code</button>
-            <a data-tool-qr-download download="virement.png" class="px-4 py-2.5 border border-stone-800 text-xs uppercase tracking-widest font-bold">Télécharger le QR code</a>
           </div>
           <p data-tool-status role="status" class="text-xs text-stone-500 min-h-[1rem]"></p>
           <p class="text-xs text-stone-500">Objet : <span data-tool-subject></span></p>

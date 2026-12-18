@@ -1,7 +1,8 @@
 // node --test quote/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkRequest, isProduction, shopEmail, toolLink, visitorEmail } from "./core.js";
+import { existsSync } from "node:fs";
+import { COMPANY, checkRequest, isProduction, noticeFile, shopEmail, toolLink, visitorEmail } from "./core.js";
 
 const catalogue = {
   countries: ["BE", "NL", "DE", "FR", "LU"],
@@ -91,6 +92,19 @@ test("the visitor's email is in their language, with links to their language's p
   const nl = visitorEmail(checkRequest(good, catalogue).record);
   assert.match(nl.text, /^Hallo Anna Janssens,/);
   assert.match(nl.text, /Levering naar: Vrijthof 12, 6211 AB Maastricht, Nederland/);
+});
+
+test("the visitor's email: the company, and the EU notice only when it is attached", () => {
+  for (const lang of ["fr", "en", "nl", "de"]) {
+    const { record } = checkRequest({ ...good, lang }, catalogue);
+    const without = visitorEmail(record);
+    const mail = visitorEmail(record, { notice: true });
+    const line = { fr: "En pièce jointe", en: "Attached:", nl: "In bijlage", de: "Im Anhang" }[lang];
+    assert.ok(mail.html.includes(line) && mail.text.includes(line), lang);
+    assert.ok(!without.html.includes(line) && !without.text.includes(line), lang);
+    assert.ok(mail.html.includes(COMPANY) && mail.text.includes(COMPANY), lang);
+    assert.ok(existsSync(new URL(`..${noticeFile(lang).path}`, import.meta.url)), lang);
+  }
 });
 
 test("the live site is told apart from previews", () => {

@@ -9,7 +9,6 @@ const body = {
   email: "jan@example.de",
   contract: "Angebot vom 3. Dezember 2026, Nr. 24b <b>",
   message: "",
-  website: "",
 };
 
 test("a complete statement is kept, cleaned", () => {
@@ -17,8 +16,11 @@ test("a complete statement is kept, cleaned", () => {
   assert.deepEqual(record, { lang: "de", name: "Jan Müller", email: "jan@example.de", contract: "Angebot vom 3. Dezember 2026, Nr. 24b <b>", message: "" });
 });
 
-test("honeypot, missing fields, bad email", () => {
-  assert.deepEqual(checkWithdrawal({ ...body, website: "x" }), { spam: true });
+test("no honeypot: a statement is never dropped in silence", () => {
+  assert.ok(checkWithdrawal({ ...body, website: "x" }).record);
+});
+
+test("missing fields, bad email", () => {
   assert.equal(checkWithdrawal({ ...body, contract: " " }).error, "missing");
   assert.equal(checkWithdrawal({ ...body, name: "" }).error, "missing");
   assert.equal(checkWithdrawal({ ...body, email: "nope" }).error, "email");
@@ -42,9 +44,14 @@ test("the acknowledgement holds the statement and when it was received, escaped,
   assert.ok(ack.text.includes("Jan Müller"));
   const shop = withdrawalShopEmail(r);
   assert.ok(shop.html.includes("Référence : 20261215-120858-abc123"));
+  assert.match(shop.text, /ATTENTION : l'accusé de réception n'a pas pu être envoyé/);
+  const shopAfterAck = withdrawalShopEmail({ ...r, emailed: { customer: true } });
+  assert.match(shopAfterAck.text, /Le client a reçu un accusé de réception/);
+  assert.ok(!/ATTENTION/.test(shopAfterAck.text));
   for (const lang of ["fr", "en", "nl", "de"]) {
     const m = withdrawalAck({ ...r, lang });
     assert.ok(!/—/.test(m.html + m.text + m.subject), lang);
+    assert.ok(m.text.includes("HAMAPA SRL") && m.html.includes("BE 1000.380.596"), lang);
   }
   assert.ok(!/—/.test(shop.html + shop.text));
 });

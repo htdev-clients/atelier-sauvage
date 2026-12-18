@@ -4,7 +4,8 @@
  * NOT load until the visitor explicitly accepts. This script:
  *   - shows the banner when no prior choice is stored;
  *   - on Accept  -> stores the choice and loads the Pixel (PageView + catalogue event);
- *   - on Reject  -> stores the choice and loads nothing;
+ *   - on Reject  -> stores the choice, loads nothing, stops a Pixel already loaded and deletes its cookies;
+ *   - asks again 6 months after the choice (Belgian data protection authority's cookie checklist);
  *   - lets the visitor reopen the banner from any [data-cookie-reopen] control
  *     (footer "Cookies" link, legal page) to change their mind.
  *
@@ -15,13 +16,20 @@
   "use strict";
 
   var STORAGE_KEY = "as_cookie_consent"; // values: "accepted" | "rejected"
-  var cfg = window.AS_CONSENT || {};
+  var DATE_KEY = "as_cookie_consent_at"; // when the choice was made (ms)
+  var MAX_AGE = 183 * 24 * 3600 * 1000; // 6 months
+  var cfg = (window.AS_CONSENT = window.AS_CONSENT || {});
   var pixelId = cfg.pixelId || "";
   var pixelLoaded = false;
 
   function getChoice() {
     try {
-      return localStorage.getItem(STORAGE_KEY);
+      var value = localStorage.getItem(STORAGE_KEY);
+      if (!value) return null;
+      var at = Number(localStorage.getItem(DATE_KEY));
+      if (!at) localStorage.setItem(DATE_KEY, String(Date.now())); // chosen before dates were kept: count from now
+      else if (Date.now() - at > MAX_AGE) return null; // ask again
+      return value;
     } catch (e) {
       return null; // privacy mode / storage blocked -> treat as undecided
     }
@@ -30,9 +38,27 @@
   function setChoice(value) {
     try {
       localStorage.setItem(STORAGE_KEY, value);
+      localStorage.setItem(DATE_KEY, String(Date.now()));
     } catch (e) {
       /* ignore */
     }
+  }
+
+  // For the other scripts (assets/js/quote.js): may an event be sent to Meta right now?
+  cfg.granted = function () {
+    return getChoice() === "accepted";
+  };
+
+  function deletePixelCookies() {
+    var host = window.location.hostname;
+    var domains = ["", host];
+    var parts = host.split(".");
+    for (var i = 0; i < parts.length - 1; i++) domains.push("." + parts.slice(i).join("."));
+    ["_fbp", "_fbc"].forEach(function (name) {
+      domains.forEach(function (domain) {
+        document.cookie = name + "=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT" + (domain ? "; domain=" + domain : "");
+      });
+    });
   }
 
   function pixelConfigured() {
@@ -96,14 +122,16 @@
   function accept() {
     setChoice("accepted");
     hideBanner();
+    if (pixelLoaded) window.fbq("consent", "grant"); // refused, then accepted again on the same page
     loadPixel();
   }
 
   function reject() {
     setChoice("rejected");
     hideBanner();
-    // Nothing loads. If the visitor previously accepted in this session, the Pixel
-    // stays in memory but receives no further events; the choice is honoured on reload.
+    // A Pixel loaded earlier on this page stays in memory: revoke stops it sending and setting cookies.
+    if (pixelLoaded) window.fbq("consent", "revoke");
+    deletePixelCookies();
   }
 
   // Wire up banner buttons.
@@ -126,7 +154,8 @@
   var choice = getChoice();
   if (choice === "accepted") {
     loadPixel();
-  } else if (choice !== "rejected") {
-    showBanner(); // undecided
+  } else {
+    deletePixelCookies(); // left from an earlier yes
+    if (choice !== "rejected") showBanner(); // undecided, or asked more than 6 months ago
   }
 })();

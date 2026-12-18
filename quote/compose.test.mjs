@@ -13,32 +13,31 @@ const base = {
     { number: "24b", description: "Vase albarello", price: 275, dims: "", condition: "", defects: [] },
   ],
   delivery: { price: 90, by: "carrier", days: 14, returnCost: 120 },
-  payment: { holder: "HAMAPA SRL", iban: "BE71096123456769", bic: "GKCCBEBB" },
   company: { legal_name: "HAMAPA SRL", seat: "Avenue Prince Baudouin 19, 4802 Heusy", number: "BE 1000.380.596", register: "RPM Liège, division Verviers", shop_name: "Atelier Sauvage", shop_address: "Chaussée de Theux 59, 4802 Verviers", email: "ateliersauvageheusy@gmail.com", phone: "+32 495 29 22 25" },
-  comm: { digits: "261215120090", formatted: "+++261/2151/20090+++" },
   origin: "https://devis.atelier-sauvage.pages.dev",
 };
 
-test("totals, payment block, defects to accept separately", () => {
+test("two totals, each with its own acceptance, defects accepted separately, no bank details", () => {
   const out = composeQuote(base);
   assert.equal(out.total, 715);
+  assert.equal(out.totalPickup, 625);
   assert.deepEqual(out.warnings, []);
   assert.match(out.subject, /nr\. 12, 24b/);
-  assert.ok(out.html.includes("BE71 0961 2345 6769"));
-  assert.ok(out.html.includes("+++261/2151/20090+++"));
+  assert.match(out.text, /Ik ga akkoord met deze offerte met levering en verbind me ertoe 715\s€ te betalen\./);
+  assert.match(out.text, /kom de objecten in de winkel ophalen en verbind me ertoe 625\s€ te betalen\./);
+  assert.ok(!/IBAN|QR/.test(out.html + out.text));
+  assert.ok(out.html.includes("/assets/legal/garantie-legale-nl.pdf"));
   assert.ok(out.html.includes("Ik aanvaard de hierboven beschreven bekende gebreken."));
   assert.ok(out.html.includes("Anna &lt;Janssens&gt;"));
   assert.ok(out.html.includes("https://devis.atelier-sauvage.pages.dev/nl/livraison-retours/#retractation"));
-  assert.ok(out.html.includes("data-qr-spot"));
-  assert.ok(!out.htmlForCopy.includes("data-qr-spot"));
   assert.ok(out.text.includes("Scratch on the top"));
   assert.ok(out.text.includes("120"));
 });
 
 test("no defects: no second sentence to copy; missing data is flagged", () => {
-  const out = composeQuote({ ...base, items: [base.items[1]], delivery: { by: "us" }, payment: {} });
+  const out = composeQuote({ ...base, items: [base.items[1]], delivery: { by: "us" } });
   assert.ok(!out.html.includes(TEXTS.nl.acceptDefects));
-  assert.ok(out.html.includes(TEXTS.nl.payNoIban));
+  assert.ok(!out.text.includes("bekende gebreken"));
   assert.ok(out.warnings.some((w) => /livraison/.test(w)));
   assert.ok(out.warnings.some((w) => /retour/.test(w)));
 });
@@ -49,6 +48,8 @@ test("every language: complete, no em-dash, model form present", () => {
     const all = out.subject + out.html + out.text;
     assert.ok(!/—/.test(all), lang);
     assert.ok(out.html.includes(TEXTS[lang].formTitle), lang);
+    assert.ok(!/undefined|\(n\) =>/.test(all), lang);
+    for (const key of ["consumer", "law", "pay"]) assert.ok(out.text.includes(TEXTS[lang][key]), `${lang} ${key}`);
     // The filled-in model instructions: the online address, the return-cost estimate, "the last good" for 2 items.
     const model = TEXTS[lang].model({ several: true, online: "X", returnCost: "120" });
     assert.ok(out.text.includes(model[1]), lang);

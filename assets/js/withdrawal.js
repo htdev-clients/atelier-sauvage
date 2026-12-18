@@ -49,7 +49,6 @@
       email: field("email"),
       contract: field("contract"),
       message: field("message"),
-      website: field("website"),
       token: field("cf-turnstile-response")
     };
     if (!payload.name || !payload.email || !payload.contract) { error(texts.error_missing); return; }
@@ -80,7 +79,10 @@
             done.querySelector("[data-done-message-label]").classList.add("hidden");
             done.querySelector('[data-done="message"]').classList.add("hidden");
           }
+          // Say only what happened: the acknowledgement email, and the email that tells the shop.
           done.querySelector("[data-withdrawal-no-email]").classList.toggle("hidden", out.emailed !== false);
+          done.querySelector("[data-withdrawal-keep]").classList.toggle("hidden", out.emailed === false);
+          done.querySelector("[data-withdrawal-no-shop]").classList.toggle("hidden", out.notified !== false);
           form.classList.add("hidden");
           done.classList.remove("hidden");
           var h = done.querySelector("h2");

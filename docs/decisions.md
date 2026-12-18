@@ -8,6 +8,31 @@ same traps.
 
 ---
 
+## 2026-12-18
+
+### Blind review of the legal texts: what changed and why
+
+**Context.** A blind review of branch `devis` (commit 204d6c7) gave 29 findings, each checked at its source before
+acting. Outcome of each one: `quote-request/README.md` in the HTDev client folder.
+
+**Decision.**
+- **The shop's confirmation concludes the sale, not the customer's yes.** Pieces stay on sale for everyone until then
+  (Harold), so a quote that could be accepted and paid at once could sell one piece twice. The quote therefore holds no
+  IBAN and no QR code: they go with the confirmation and the invoice.
+- **The withdrawal form has no honeypot,** and its Function acknowledges the customer before telling the shop. A browser
+  that fills the hidden field in made the page say "received" for a statement nobody had.
+- **The EU guarantee notice is attached to the visitor's copy of the request** (`assets/legal/`): the law wants it on a
+  durable medium before the sale, and a link is not one.
+- **Refusing cookies after accepting** revokes the Pixel and deletes `_fbp` and `_fbc`; a choice is kept 6 months
+  (`as_cookie_consent_at`; choices made before it existed count from the next visit). Any script that sends an event to
+  Meta must check `AS_CONSENT.granted()` first, not only that `fbq` exists.
+
+**Worth knowing.**
+- The privacy notice says what Meta receives. Meta's automatic advanced matching was off on 2026-12-18 (dataset settings,
+  read through the connector): turning it on, or adding an event, means changing that text in four languages.
+- The company line of the automatic emails is in `quote/core.js` (`COMPANY`), not read from `_data/shop.yml`.
+- Until `devis` is merged, the live site keeps the old cookie behaviour and privacy notice.
+
 ## 2026-12-15
 
 ### Legal pages, withdrawal function and the shop's quote tool

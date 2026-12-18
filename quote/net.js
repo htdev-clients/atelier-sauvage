@@ -45,3 +45,24 @@ export async function sendEmail(env, idempotencyKey, message) {
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
+
+/** Sends with one retry a second later. The idempotency key keeps Resend from sending the same email twice. */
+export async function sendEmailWithRetry(env, idempotencyKey, message) {
+  try {
+    await sendEmail(env, idempotencyKey, message);
+  } catch (err) {
+    console.warn("email failed once, trying again", idempotencyKey, err);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await sendEmail(env, idempotencyKey, message);
+  }
+}
+
+/** A file of the site (env.ASSETS) as a Resend attachment. Throws when it is missing. */
+export async function siteAttachment(env, requestUrl, path, filename) {
+  const res = await env.ASSETS.fetch(new URL(path, requestUrl));
+  if (!res.ok) throw new Error(`${path} ${res.status}`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { filename, content: btoa(binary) };
+}

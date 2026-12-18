@@ -1,5 +1,7 @@
-// The shop's quote tool (outils/devis.html): reads the form, writes the quote email in the customer's language
-// (quote-compose.mjs), the structured communication and the EPC QR code (payment.mjs), and copies them.
+// The shop's quote tool (outils/devis.html): reads the form and writes the quote email in the customer's language
+// (quote-compose.mjs). Once the customer has accepted, it gives what the confirmation email needs to be paid: the
+// structured communication and the EPC QR code (payment.mjs). Those stay out of the quote, so that nobody pays for a
+// piece sold in the meantime.
 // Filled in from the URL fragment set by the request email: #lang=nl&items=12,24b&name=...&place=...&ref=...
 import { composeQuote } from "./quote-compose.mjs";
 import { structuredCommunication, baseFromDate, epcPayload } from "./payment.mjs";
@@ -9,6 +11,8 @@ const itemsBox = document.querySelector("[data-tool-items]");
 const template = document.getElementById("tool-item-template");
 const preview = document.querySelector("[data-tool-preview]");
 const subjectEl = document.querySelector("[data-tool-subject]");
+const emailButtons = document.querySelectorAll('[data-tool-copy="email"], [data-tool-copy="subject"]');
+const payTotalEl = document.querySelector("[data-tool-pay-total]");
 const warningEl = document.querySelector("[data-tool-warning]");
 const statusEl = document.querySelector("[data-tool-status]");
 const commEl = document.querySelector("[data-tool-comm]");
@@ -18,7 +22,7 @@ const config = JSON.parse(document.getElementById("tool-config").textContent);
 let catalogue = { items: {} };
 let commDate = new Date();
 let comm = structuredCommunication(baseFromDate(commDate));
-let current = null; // last composed { subject, html, text, qrPng }
+let current = null; // last composed { subject, html, text, warnings, png }
 
 // ── items ────────────────────────────────────────────────────────────────
 function addItem(number = "") {
@@ -71,15 +75,14 @@ function readData() {
     ref: String(f.get("ref") || "").trim(),
     items: readItems(),
     delivery: { price: num("delivery_price"), by: f.get("delivery_by") || "us", days: num("delivery_days"), returnCost: num("return_cost") },
-    payment: config.payment || {},
+    payTotal: f.get("pay_total") || "delivery",
     company: config.company || {},
-    comm,
     origin: location.origin,
   };
 }
 
-function qrFor(data, amount) {
-  const p = data.payment;
+function qrFor(amount) {
+  const p = config.payment;
   if (!p || !p.iban || !p.holder || !(amount > 0) || typeof window.qrcode !== "function") return null;
   try {
     // Febelfin's guideline "QR-code on invoice for credit transfer initiation" (v1.0, 2025) puts the Belgian structured
@@ -119,7 +122,15 @@ async function render() {
   preview.innerHTML = out.html;
   warningEl.classList.toggle("hidden", !out.warnings.length);
   warningEl.innerHTML = out.warnings.map((w) => `<span class="block">${w}</span>`).join("");
-  const qr = qrFor(data, out.total);
+  // An incomplete quote lacks something the law asks for: it can be read here, not copied.
+  emailButtons.forEach((b) => {
+    b.disabled = out.warnings.length > 0;
+    b.classList.toggle("opacity-40", b.disabled);
+    b.classList.toggle("cursor-not-allowed", b.disabled);
+  });
+  const amount = data.payTotal === "pickup" ? out.totalPickup : out.total;
+  payTotalEl.textContent = `${amount} €`;
+  const qr = out.warnings.length ? null : qrFor(amount);
   const png = qr ? await qrPng(qr) : null;
   if (qrLink.dataset.url) URL.revokeObjectURL(qrLink.dataset.url);
   if (png) {
@@ -128,8 +139,6 @@ async function render() {
     qrLink.dataset.url = url;
     qrLink.download = `virement-${comm.digits}.png`;
     qrLink.classList.remove("opacity-40", "pointer-events-none");
-    const spot = preview.querySelector("[data-qr-spot]");
-    if (spot) spot.innerHTML = `<img src="${url}" width="160" height="160" alt="QR">`;
   } else {
     qrLink.removeAttribute("href");
     qrLink.classList.add("opacity-40", "pointer-events-none");
@@ -146,21 +155,21 @@ function say(message) {
 
 async function copy(kind) {
   if (!current) return;
+  if (kind !== "qr" && current.warnings.length) return;
   try {
     if (kind === "email") {
-      // The QR code is not in the copied email (Gmail drops pasted embedded images): paste or attach it after.
       await navigator.clipboard.write([new ClipboardItem({
-        "text/html": new Blob([current.htmlForCopy], { type: "text/html" }),
+        "text/html": new Blob([current.html], { type: "text/html" }),
         "text/plain": new Blob([current.text], { type: "text/plain" }),
       })]);
-      say("E-mail copié. Dans Gmail : Répondre, puis Cmd+V (ou Ctrl+V). Ensuite colle ou joins le QR code.");
+      say("E-mail copié. Dans Gmail : Répondre, puis Cmd+V (ou Ctrl+V).");
     } else if (kind === "subject") {
       await navigator.clipboard.writeText(current.subject);
       say("Objet copié.");
     } else if (kind === "qr") {
-      if (!current.png) return say("Pas de QR code : il manque le montant ou les coordonnées bancaires.");
+      if (!current.png) return say("Pas de QR code : le devis est incomplet, ou les coordonnées bancaires manquent.");
       await navigator.clipboard.write([new ClipboardItem({ "image/png": current.png })]);
-      say("QR code copié : colle-le dans l'e-mail, sous les coordonnées bancaires.");
+      say("QR code copié : colle-le dans l'e-mail de confirmation, sous les coordonnées bancaires.");
     }
   } catch (e) {
     say("La copie n'a pas marché dans ce navigateur. Sélectionne l'aperçu à la main et copie-le.");

@@ -122,7 +122,7 @@ would make the dashboard's bindings read-only):
   sending key that goes into the Pages secret. The full-access key is then deleted. Client guide:
   `business/client-guides/resend-compte-et-cle/` (HTDev folder).
 - **The shop's bank details** in `_data/shop.yml` `payment:` (account holder exactly as the bank
-  has it, IBAN, BIC): empty until Harold sends them; the tool warns while they are missing.
+  has it, IBAN, BIC): empty until Harold sends them; only the QR code needs them (not the quote).
 - **Turnstile widget** on Harold's Cloudflare account, hostnames `ateliersauvageheusy.be` and
   `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages.
 
@@ -145,12 +145,12 @@ emails the visitor on a free plan; most keep data in the US).
 
 | Piece | Files |
 |---|---|
-| `/livraison-retours/` (four languages): how a purchase works, delivery, withdrawal (the official model instructions filled in for the shop, a note on bulky items, the model form), the 2-year guarantee with the EU notice, complaints and mediation | `livraison-retours.html`, `_includes/conditions/{fr,en,nl,de}.html`, styles `.conditions` in `assets/css/input.css` |
-| The EU harmonised guarantee notice (Reg. 2025/1960): the Commission's files, unchanged (PNG for FR/NL/DE, SVG for EN: no English PNG), linked to full size and to Your Europe | `_includes/guarantee-notice.html`, `assets/img/legal/` |
+| `/livraison-retours/` (four languages): how a purchase works, delivery, withdrawal (the official model instructions filled in for the shop, a note on bulky items, the model form), the 2-year guarantee with the EU notice, complaints, mediation and applicable law | `livraison-retours.html`, `_includes/conditions/{fr,en,nl,de}.html`, styles `.conditions` in `assets/css/input.css` |
+| The EU harmonised guarantee notice (Reg. 2025/1960): the Commission's files, unchanged (PNG for FR/NL/DE, SVG for EN: no English PNG), linked to full size and to Your Europe; the same notice as a PDF, attached to the visitor's copy of the request and linked in every quote | `_includes/guarantee-notice.html`, `assets/img/legal/`, `assets/legal/` |
 | `/retractation/`: the withdrawal function, labels of the law ("renoncer au contrat ici" / "confirmer la rétractation" and their NL, EN, DE versions) | `retractation.html`, `assets/js/withdrawal.js`, texts `withdrawal:` in `_data/translations.yml` |
-| Its Function: checks, Turnstile, KV `retractation:<id>` (kept 3 years), an email to the shop (Reply-To the customer) and the acknowledgement with date and time to the customer | `functions/api/retractation.js`, `quote/withdrawal.js`, shared request code `quote/net.js` |
-| `/outils/devis/` (French only, `noindex`, not linked): the shop fills in a quote (dimensions, condition, known defects, prices, delivery, return cost) and copies an email in the customer's language holding checklist A; the request email's "Préparer le devis" button opens it filled in | `outils/devis.html`, `assets/js/quote-tool.mjs`, `assets/js/quote-compose.mjs`, `quote/core.js` `toolLink` |
-| Payment: Belgian structured communication (base + mod 97) and the EPC QR code (EPC069-12 v002; the communication in the structured remittance field as `+++123/4567/89012+++`, Febelfin's rule) | `assets/js/payment.mjs`, vendored `assets/js/qrcode-generator-2.0.4.js` (MIT) |
+| Its Function: checks, Turnstile (no honeypot), KV `retractation:<id>` (kept 3 years), the acknowledgement with date and time to the customer first, then an email to the shop (Reply-To the customer) that says whether the acknowledgement went out; each tried twice. "ok" as soon as one of the three worked, and the page shows only what was really sent | `functions/api/retractation.js`, `quote/withdrawal.js`, shared request code `quote/net.js` |
+| `/outils/devis/` (French only, `noindex`, not linked): the shop fills in a quote (dimensions, condition, known defects, prices, delivery, return cost) and copies an email in the customer's language holding checklist A, with two totals (delivered, collected) and an acceptance sentence for each; an incomplete quote cannot be copied; the request email's "Préparer le devis" button opens it filled in | `outils/devis.html`, `assets/js/quote-tool.mjs`, `assets/js/quote-compose.mjs`, `quote/core.js` `toolLink` |
+| Payment, for the confirmation email and never in the quote: Belgian structured communication (base + mod 97) and the EPC QR code (EPC069-12 v002; the communication in the structured remittance field as `+++123/4567/89012+++`, Febelfin's rule) | `assets/js/payment.mjs`, vendored `assets/js/qrcode-generator-2.0.4.js` (MIT) |
 | Legal notice: RPM and court, a fuller privacy section (data, purposes and bases, recipients, transfers, retention, rights, the APD), Turnstile and `localStorage` in the cookie section | `mentions.html`, `mentions:` in `_data/translations.yml`, `_data/shop.yml` `company:` |
 | Footer links: "Livraison, retours et garantie", "Renoncer au contrat ici" | `_includes/footer.html` |
 
@@ -175,6 +175,13 @@ page at phone width (labels, the done view's "15/12/2026 à 15:40 (heure belge)"
 languages (titles, prefixed links, the notice image per language); the tool with a dummy IBAN (NL preview, the
 model texts with "120 EUR", the form, mediation, seller line) and its QR decoded with OpenCV (check digits
 right); `tools/responsive-audit` on the six new pages (tap targets fixed); no em-dash in the built pages.
+
+**Changed on 2026-12-18 after the blind review** (29 findings; outcome of each: `quote-request/README.md` in the HTDev
+client folder; why: `decisions.md`, 2026-12-18): the sale is concluded by the shop's confirmation and paid after it; the EU
+notice travels with the request's copy; the withdrawal order above; the privacy notice says what Meta receives and names
+Google Maps, the Instagram photo and Cloudflare's analytics; refusing cookies stops a loaded Pixel and deletes its cookies;
+the choice is asked again after 6 months. Checked locally: 23 unit tests, the withdrawal with each email failing once, twice
+and both, the attachment, consent (Meta's script replaced by a stand-in), the tool, 16 pages at 1280 and 390 px.
 
 ## 4. Legal: these are distance sales
 
@@ -220,16 +227,19 @@ four languages):
 2. Shop address (differs from the seat), phone, email.
 3. Each item: description, dimensions, condition, **each known defect listed** for the customer to accept.
 4. Total price with VAT, delivery cost, any other charge.
-5. Payment: bank transfer, account holder, IBAN, structured communication, QR code; delivery options
-   (delivery, or pickup in the shop); delivery date or time limit; the shop carries the risk until the
+5. Payment: by bank transfer, after the shop's confirmation (the bank details, the structured communication and
+   the QR code come with that confirmation, 2026-12-18); delivery options (delivery, or pickup in the shop); delivery date or time limit; the shop carries the risk until the
    buyer has the item.
 6. Withdrawal: 14 days from the day after delivery or pickup, how to withdraw, the model form
    attached, who pays the return, the return cost or its maximum for furniture, the refund rules.
 7. Guarantee: the harmonised notice (image or link), two years or the one-year second-hand period
    stated clearly (decision 4).
 8. How to complain.
-9. How to accept: reply "yes" to this email.
-10. After the yes: a confirmation by email (invoice), at the latest at delivery.
+9. How to accept: reply with the sentence that says the customer commits to pay the amount (VI.46 §2), one for
+   delivery and one for pickup, and a separate line for the known defects.
+10. After the yes: the shop checks the pieces are still there and confirms by email with the invoice and the bank
+    details. That confirmation concludes the sale.
+11. Applicable law: Belgian law, without taking away the mandatory protection of the customer's country (Rome I art. 6).
 
 **Checklist B: what the website must hold** (all done in phase 2, section 3a; the poster is the shop's to print):
 1. Legal mentions: name, legal form, seat and shop addresses, enterprise number, RPM and court, email,
@@ -277,7 +287,7 @@ Running cost: €0 a month (Resend, Turnstile, Pages and KV free plans).
 ## 8. Open questions
 
 1. Accountant: margin-scheme VAT, how long to keep customer data.
-2. The shop's bank details (holder, IBAN, BIC).
+2. The shop's bank details (holder, IBAN, BIC), and how the shop makes its invoices: it decides where the QR code goes.
 3. Consumer mediation reform of 1 January 2027: read the final text (contribution per case) once published.
 
 ## 9. Sources (read 2026-12-15)

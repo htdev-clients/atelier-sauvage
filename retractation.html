@@ -47,11 +47,6 @@ sitemap: false
                   class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800"></textarea>
       </div>
 
-      <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-        <label for="w-website">Website</label>
-        <input id="w-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-      </div>
-
       <div class="cf-turnstile" data-sitekey="{{ site.turnstile_site_key }}" data-language="{{ site.active_lang }}" data-theme="light"></div>
 
       <p class="text-xs text-stone-500">{{ t.quote.required_legend }}</p>
@@ -59,7 +54,7 @@ sitemap: false
 
       <button type="submit"
               class="w-full sm:w-auto bg-stone-800 text-stone-50 px-8 py-4 uppercase text-xs tracking-widest font-bold hover:bg-stone-900 transition-colors disabled:opacity-50 disabled:cursor-wait">{{ w.confirm_label }}</button>
-      <p class="text-xs text-stone-500 leading-relaxed">{{ t.quote.privacy_note }} <a href="/mentions/#donnees" class="underline underline-offset-2 hover:text-stone-900">{{ t.quote.privacy_link }}</a></p>
+      <p class="text-xs text-stone-500 leading-relaxed">{{ w.privacy_note }} <a href="/mentions/#donnees" class="underline underline-offset-2 hover:text-stone-900">{{ t.quote.privacy_link }}</a></p>
     </form>
 
     <div data-withdrawal-done class="hidden mt-10" role="status">
@@ -73,7 +68,8 @@ sitemap: false
         <dt class="text-stone-500" data-done-message-label>{{ w.message }}</dt><dd data-done="message" class="text-stone-900 whitespace-pre-wrap"></dd>
       </dl>
       <p data-withdrawal-no-email class="hidden mt-4 text-sm text-amber-900 bg-amber-50 border border-amber-300 px-4 py-3">{{ w.no_email }}</p>
-      <p class="mt-4 text-sm text-stone-600">{{ w.keep }}</p>
+      <p data-withdrawal-no-shop class="hidden mt-4 text-sm text-amber-900 bg-amber-50 border border-amber-300 px-4 py-3">{{ w.no_shop }}</p>
+      <p data-withdrawal-keep class="mt-4 text-sm text-stone-600">{{ w.keep }}</p>
     </div>
   </div>
 
