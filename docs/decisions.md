@@ -31,6 +31,27 @@ print the bank account, the BIC and a structured communication. The tool asked f
 **Worth knowing.** The button is a `mailto:` link of 2,000 to 2,500 characters. Some mail programs cut links that long;
 the text under the button is there for that. Try it once in the shop's Gmail before launch.
 
+### Guarantee: one year on second-hand pieces (it was two)
+
+**Context.** Harold, after seeing that Vintage Addict, a comparable shop nearby, does the same. Belgian law allows one year
+for second-hand goods when the buyer was told clearly before buying; the shop has to prove it, or two years applies (ancien
+Code civil art. 1649quater §1).
+
+**Decision.** One year in the terms, in the quote, and in the shop on a sign and the receipt or invoice. Two exceptions, by
+delivery country, in `quote/reply.js`: France gets two years (no shorter period there for second-hand goods), and a customer
+in Germany accepts the one year in a sentence of its own (BGB §476(2)). New pieces: two years.
+
+**Worth knowing.** The EU notice stays as it is: it already says second-hand goods can have a shorter period.
+
+### Parcels to Germany and France: a reminder, no registration
+
+**Context.** Both countries want a foreign shop that sends parcels to private customers to register and pay for recycling the
+packaging, from the first parcel. Harold wants to keep both countries without paying.
+
+**Decision.** Both stay in the form. The shop's request email says what to do when the address is in one of them: a
+marketplace (France), own delivery with the packaging taken back, or pickup. Rules and sources: `quote-request-brief.md`,
+section 4.
+
 ### The registered seat is written "4802 Verviers"
 
 As the company register and the shop's own invoices write it (Harold, 2026-12-18). It sits in `_data/shop.yml`
@@ -67,7 +88,7 @@ acting. Outcome of each one: `quote-request/README.md` in the HTDev client folde
 
 **Context.** Selling at a distance (a quote by email, a "yes" by email) brings the 14-day withdrawal right,
 the model withdrawal texts, the EU guarantee notice and fuller privacy information. Harold chose the
-2-year guarantee for every piece (no shorter second-hand period).
+2-year guarantee for every piece (changed to one year on 2026-12-18, see above).
 
 **Decision.** `/livraison-retours/` (four languages) holds the conditions, `/retractation/` the online
 withdrawal function with its own Function, and `/outils/devis/` (French only) writes the quote email in the

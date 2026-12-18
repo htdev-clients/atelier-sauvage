@@ -136,6 +136,30 @@ test("the quote to send back: the visitor's language, pieces, prices, address, b
   }
 });
 
+test("the guarantee in the quote: one year, two for France, agreed on its own line for Germany", () => {
+  const year = { fr: "1 an", en: "1 year", nl: "1 jaar", de: "1 Jahr" };
+  const two = { fr: "2 ans", en: "2 years", nl: "2 jaar", de: "2 Jahre" };
+  const own = { fr: "soit d'un an", en: "lasts one year", nl: "één jaar duurt", de: "ein Jahr beträgt" };
+  for (const lang of ["fr", "en", "nl", "de"]) {
+    for (const country of ["BE", "NL", "LU", "DE", "FR"]) {
+      const { body } = replyFor(checkRequest({ ...good, lang, country }, catalogue).record);
+      assert.equal(body.includes(year[lang]), country !== "FR", `${lang} ${country}`);
+      assert.equal(body.includes(two[lang]), country === "FR", `${lang} ${country}`);
+      assert.equal(body.includes(own[lang]), country === "DE", `${lang} ${country}`);
+    }
+  }
+});
+
+test("the shop is reminded of the packaging rules for France and Germany only", () => {
+  for (const country of ["BE", "NL", "LU", "DE", "FR"]) {
+    const mail = shopEmail(checkRequest({ ...good, country }, catalogue).record);
+    const reminded = ["DE", "FR"].includes(country);
+    assert.equal(mail.html.includes("recyclage des emballages"), reminded, country);
+    assert.equal(mail.text.includes("recyclage des emballages"), reminded, country);
+    assert.ok(!replyFor(checkRequest({ ...good, country }, catalogue).record).body.includes("emballages"));
+  }
+});
+
 test("a piece without a price leaves the totals to fill in", () => {
   const { record } = checkRequest(good, { ...catalogue, items: { ...catalogue.items, 12: { description: "Commode", prix: "Sur demande", sold: false } } });
   const { body } = replyFor(record);

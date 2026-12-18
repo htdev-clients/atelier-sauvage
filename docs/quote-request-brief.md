@@ -21,7 +21,7 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
 | 1 | List or one item per request | **A list** ("Ma demande"), several items per request |
 | 2 | How the emails go out | **Resend**, an account the shop (Harold's mum) creates |
 | 3 | Promises | **Delivery is never promised** (Harold, 2026-12-18): each request is looked at case by case, and when it can't be done a solution is looked for by email; every text says so. Reply **within 5 working days**; no quote validity or hold promised; **no deposit** |
-| 4 | Guarantee on second-hand pieces: 1 or 2 years | **2 years**, the legal default (no shorter period to agree with each buyer); known defects listed in the quote and accepted on a separate line (section 4) |
+| 4 | Guarantee on second-hand pieces: 1 or 2 years | **1 year** (Harold, 2026-12-18; before: 2 years), the shortest the law allows for second-hand goods, said before every sale; 2 years for new pieces and for customers who live in France; known defects listed in the quote and accepted on a separate line (section 4) |
 | 5 | Countries | **BE, NL, DE, FR, LU** only |
 | 6 | Per-item pages | **Now** (built) |
 | 7 | Languages of the quote replies | **All four** (FR, EN, NL, DE) |
@@ -145,7 +145,7 @@ emails the visitor on a free plan; most keep data in the US).
 
 | Piece | Files |
 |---|---|
-| `/livraison-retours/` (four languages): how a purchase works, delivery, withdrawal (the official model instructions filled in for the shop, a note on bulky items, the model form), the 2-year guarantee with the EU notice, complaints, mediation and applicable law | `livraison-retours.html`, `_includes/conditions/{fr,en,nl,de}.html`, styles `.conditions` in `assets/css/input.css` |
+| `/livraison-retours/` (four languages): how a purchase works, delivery, withdrawal (the official model instructions filled in for the shop, a note on bulky items, the model form), the 1-year guarantee with the EU notice, complaints, mediation and applicable law | `livraison-retours.html`, `_includes/conditions/{fr,en,nl,de}.html`, styles `.conditions` in `assets/css/input.css` |
 | The EU harmonised guarantee notice (Reg. 2025/1960): the Commission's files, unchanged (PNG for FR/NL/DE, SVG for EN: no English PNG), linked to full size and to Your Europe; the same notice as a PDF, attached to the visitor's copy of the request | `_includes/guarantee-notice.html`, `assets/img/legal/`, `assets/legal/` |
 | `/retractation/`: the withdrawal function, labels of the law ("renoncer au contrat ici" / "confirmer la rétractation" and their NL, EN, DE versions) | `retractation.html`, `assets/js/withdrawal.js`, texts `withdrawal:` in `_data/translations.yml` |
 | Its Function: checks, Turnstile (no honeypot), KV `retractation:<id>` (kept 3 years), the acknowledgement with date and time to the customer first, then an email to the shop (Reply-To the customer) that says whether the acknowledgement went out; each tried twice. "ok" as soon as one of the three worked, and the page shows only what was really sent | `functions/api/retractation.js`, `quote/withdrawal.js`, shared request code `quote/net.js` |
@@ -159,14 +159,19 @@ CDE annexes 1 and 2 for FR and NL; the directive's annex I for EN and DE), fille
 goods, the online function, the refund held back until the goods are back, and the return cost (at most about the delivery
 price given in the quote). Do not rephrase them.
 
-**The guarantee in practice (Harold's decision 4):** 2 years on every consumer sale, in the shop as well as at a
-distance. A known defect is not covered only if it is described specifically and the buyer accepts it
+**The guarantee in practice (Harold's decision 4, changed on 2026-12-18):** 1 year on second-hand pieces, in the shop as
+well as at a distance. It only holds when the buyer was told clearly before buying, and the shop has to prove it
+(otherwise 2 years applies), so it is written in the terms, in every quote (`guarantee` in `quote/reply.js`) and, in the
+shop, on a sign (`quote-request/affiche-garantie/garantie-1-an.pdf`) and on the receipt or invoice: "Garantie légale :
+1 an (objets d'occasion)". By country of the delivery address: France 2 years (French law has no shorter period for
+second-hand goods); Germany 1 year, accepted in a sentence of its own (BGB §476(2)). A known defect is not covered only if it is described specifically and the buyer accepts it
 expressly and separately (ancien Code civil art. 1649ter §7, Dir. 2019/771 art. 7(5)): the quote has a line for
 them and asks for a separate acceptance line. In the shop, the same goes on the receipt or invoice with the
 buyer's initials. Normal wear for the piece's age is judged by what a buyer can reasonably expect.
 
 **The shop poster:** the official A4 notice for the shop, `quote-request/affiche-garantie/garantie-legale-fr.pdf`
-(HTDev client folder; page 1 colour, page 2 black and white; NL, DE, EN next to it).
+(HTDev client folder; page 1 colour, page 2 black and white; NL, DE, EN next to it). Next to it the shop's own sign for
+the one-year period, `garantie-1-an.pdf` (from `garantie-1-an.html`): the official notice may not be edited.
 
 **Checked on 2026-12-15, locally:** unit tests (`node --test quote/*.test.mjs`, 21 pass); `/api/retractation`
 with the Resend mock (both emails, Reply-To, idempotency keys, honeypot, missing fields, no Turnstile token); the
@@ -201,10 +206,11 @@ checked by the shop or its adviser before launch.
   be charged.
 - **The shop's confirmation concludes the sale** (2026-12-18), not the customer's yes: every text says so, because the
   pieces stay on sale until then.
-- **Legal guarantee (decision 4: 2 years):** a consumer buying from a business gets a legal guarantee of
+- **Legal guarantee (decision 4: 1 year):** a consumer buying from a business gets a legal guarantee of
   conformity, in the shop and at a distance: the seller answers for defects that existed at delivery and
-  show up within the period. Two years by default; for second-hand goods it could be one year if agreed
-  clearly before buying (ancien Code civil art. 1649quater): not used. Known defects must be described
+  show up within the period. Two years by default; for second-hand goods one year when agreed and the buyer was
+  told clearly beforehand, the burden of proof being the shop's (ancien Code civil art. 1649quater §1). After that year the
+  rules on hidden defects still apply. Known defects must be described
   specifically and accepted expressly and separately (art. 1649ter §7); a blanket "sold as is" is void
   (art. 1649octies).
 - **The EU harmonised guarantee notice** (since 27 September 2026): prominent on the website, with a
@@ -223,6 +229,16 @@ checked by the shop or its adviser before launch.
 - **VAT (accountant):** the margin-scheme question from the e-commerce brief is still open. For
   margin-scheme goods sold to consumers in other EU countries, VAT stays Belgian, on the margin (VAT
   Directive art. 35); delivery charged by the dealer is part of the selling price (art. 312).
+- **Parcels to Germany and France: packaging rules** (read 2026-12-18; Harold does not want to pay for them). Both
+  countries want a foreign shop that sends packed goods to private customers to register and pay for recycling the
+  packaging, from the first parcel.
+  - Germany: LUCID register (free), a contract with a collection system (from about 39 EUR a year), yearly quantities.
+    Marketplaces must check the registration too (verpackungsregister.org).
+  - France: 110 EUR a year under 10,000 units (Citeo, 2027 price guide). A marketplace carries the duty for a seller
+    that has no registration number (Code de l'environnement art. L541-10-9; ministry FAQ of 1 August 2022).
+  - Ways without registering: France through Selency or Whoppah; the shop delivers itself and takes blankets and
+    packaging back (our reading: no packaging is left with the customer); the customer collects in the shop.
+  - The shop's request email says so when the address is in one of the two (`SHOP_PACKAGING` in `quote/core.js`).
 
 **Checklist A: what the customer must have in writing before saying yes** (the automatic copy's two PDFs, and the quote
 email of `quote/reply.js`; four languages):
@@ -234,8 +250,8 @@ email of `quote/reply.js`; four languages):
    buyer has the item.
 6. Withdrawal: 14 days from the day after delivery or pickup, how to withdraw, the model form
    attached, who pays the return, the return cost or its maximum for furniture, the refund rules.
-7. Guarantee: the harmonised notice (image or link), two years or the one-year second-hand period
-   stated clearly (decision 4).
+7. Guarantee: the harmonised notice (image or link), and the one-year second-hand period stated clearly (two years
+   for France; a separate acceptance for Germany).
 8. How to complain.
 9. How to accept: reply with the sentence that says the customer commits to pay the amount (VI.46 §2), one for
    delivery and one for pickup, and a separate line for the known defects.
@@ -305,7 +321,7 @@ Running cost: €0 a month (Resend, Turnstile, Pages and KV free plans).
   Dir. 2023/2673 art. 11a; CDE VI.61/2 (loi du 19 juillet 2026) and annexes 1 and 2; Commission Notice
   2021/C 525/01 §5.2 (bulky goods); mediationconsommateur.be.
   Not confirmed: the withdrawal function's scope for email sales; Turnstile's consent exemption; the
-  accounting retention period; NL, FR, LU guarantee rules.
+  accounting retention period; NL and LU guarantee rules (France: service-public.gouv.fr F11094, read 2026-12-18).
 - **Shipping:** bpost 2026 price leaflet and packing guide; PostNL BE 2026 rate booklet; DPD, GLS, DHL
   eCommerce BE size pages; Brenger's prices and prohibited goods (read by hand); eurosender.com.
 - **UX:** pamono.com, 1stdibs.com, help.selency.com; vintage-addict.com (read by hand: "Ajouter au
