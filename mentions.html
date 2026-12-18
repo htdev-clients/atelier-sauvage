@@ -50,8 +50,9 @@ i18n_key: mentions
       </h2>
       <div class="space-y-2">
         <p>{{ m.s1_intro }} <strong class="text-stone-800">HAMAPA SRL</strong></p>
-        <p>{{ m.s1_seat }} Avenue Prince Baudouin 19, 4802 Heusy</p>
+        <p>{{ m.s1_seat }} Avenue Prince Baudouin 19, 4802 Verviers</p>
         <p>{{ m.s1_vat }} <strong class="text-stone-800">BE 1000.380.596</strong></p>
+        <p>{{ m.s1_register }} RPM Liège, division Verviers</p>
 
         <div class="mt-4 pt-4 border-t border-stone-100">
           <p>{{ m.s1_brand }} <strong class="text-stone-800">Atelier Sauvage</strong></p>
@@ -86,6 +87,10 @@ i18n_key: mentions
         {{ m.s4_title }}
       </h2>
       <p>{{ m.s4_body }}</p>
+      {% for item in m.s4_items %}
+      <h3 class="font-bold text-stone-800 mt-6 mb-2">{{ item.h }}</h3>
+      <p>{{ item.p }}</p>
+      {% endfor %}
     </div>
 
     <div>
@@ -97,6 +102,9 @@ i18n_key: mentions
         <button type="button" data-cookie-reopen
           class="ml-1 underline underline-offset-2 hover:text-stone-900">{{ t.footer.cookies }}</button>
       </p>
+      {% for more in m.s5_more %}
+      <p class="mt-4 [&_a]:underline [&_a]:underline-offset-2">{{ more }}</p>
+      {% endfor %}
     </div>
 
   </section>

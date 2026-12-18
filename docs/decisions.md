@@ -8,6 +8,21 @@ same traps.
 
 ---
 
+## 2026-12-18
+
+### Privacy notice and cookie choice brought up to date, ahead of the quote requests
+
+**Context.** A blind review of the `devis` branch found faults that the live site has too: the notice said data is
+"never passed on to third parties" while Cloudflare, Google and Meta receive some; refusing cookies after accepting them
+left the Pixel running until the next page and its cookies in place; the choice was never asked again.
+
+**Decision.** Same fixes as on `devis`, with the texts cut down to what the live site does today (no form, no Resend, no
+Turnstile). `assets/js/cookie-consent.js` is the same file as on `devis` (its `AS_PRODUCT` part does nothing here). The
+registered seat reads "4802 Verviers", as in the company register, and the register line (RPM) is added.
+
+**Worth knowing.** When `devis` is merged, its versions of `mentions.html` and of the `mentions:` texts win: they cover
+the forms too.
+
 ## 2026-12-17
 
 ### Gemini may read the site: Google-Extended no longer blocked
