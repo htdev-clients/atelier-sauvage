@@ -74,6 +74,12 @@ sitemap: false
               </select>
             </div>
 
+            <div>
+              <label for="quote-street" class="block font-medium">{{ q.street }} *</label>
+              <input id="quote-street" name="street" type="text" required maxlength="150" autocomplete="address-line1"
+                     class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+            </div>
+
             <div class="grid grid-cols-5 gap-3">
               <div class="col-span-2">
                 <label for="quote-postcode" class="block font-medium">{{ q.postcode }} *</label>

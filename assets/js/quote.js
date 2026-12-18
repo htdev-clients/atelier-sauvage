@@ -216,13 +216,14 @@
         name: field("name"),
         email: field("email"),
         country: field("country"),
+        street: field("street"),
         postcode: field("postcode"),
         town: field("town"),
         message: field("message"),
         website: field("website"),
         token: field("cf-turnstile-response")
       };
-      if (!payload.name || !payload.email || !payload.country || !payload.postcode || !payload.town) {
+      if (!payload.name || !payload.email || !payload.country || !payload.street || !payload.postcode || !payload.town) {
         error(texts.error_missing);
         return;
       }

@@ -18,6 +18,7 @@ const good = {
   name: "  Anna\r\nJanssens ",
   email: "anna@example.be",
   country: "nl",
+  street: "Vrijthof 12",
   postcode: "6211 AB",
   town: "Maastricht",
   message: "3e verdieping\r\ngeen lift",
@@ -50,6 +51,7 @@ test("sold or unknown items are refused with their numbers", () => {
 test("missing fields, a bad email, a country outside the list, a bad item number", () => {
   assert.equal(checkRequest({ ...good, name: " " }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, town: "" }, catalogue).error, "missing");
+  assert.equal(checkRequest({ ...good, street: " " }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, country: "ES" }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, postcode: "<x>" }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, email: "anna@" }, catalogue).error, "email");
@@ -88,7 +90,7 @@ test("the visitor's email is in their language, with links to their language's p
   }
   const nl = visitorEmail(checkRequest(good, catalogue).record);
   assert.match(nl.text, /^Hallo Anna Janssens,/);
-  assert.match(nl.text, /Levering naar: 6211 AB Maastricht, Nederland/);
+  assert.match(nl.text, /Levering naar: Vrijthof 12, 6211 AB Maastricht, Nederland/);
 });
 
 test("the live site is told apart from previews", () => {

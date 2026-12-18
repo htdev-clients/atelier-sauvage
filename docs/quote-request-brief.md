@@ -19,7 +19,7 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
 |---|---|---|
 | 1 | List or one item per request | **A list** ("Ma demande"), several items per request |
 | 2 | How the emails go out | **Resend**, an account the shop (Harold's mum) creates |
-| 3 | Promises | Reply **within 5 working days**; no quote validity or hold promised; **no deposit** |
+| 3 | Promises | **Delivery is never promised** (Harold, 2026-12-18): each request is looked at case by case, and when it can't be done a solution is looked for by email; every text says so. Reply **within 5 working days**; no quote validity or hold promised; **no deposit** |
 | 4 | Guarantee on second-hand pieces: 1 or 2 years | **2 years**, the legal default (no shorter period to agree with each buyer); known defects listed in the quote and accepted on a separate line (section 4) |
 | 5 | Countries | **BE, NL, DE, FR, LU** only |
 | 6 | Per-item pages | **Now** (built) |
@@ -52,7 +52,7 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
   1. Name *
   2. Email *
   3. Delivery country * (the five countries, from `_data/shop.yml` `delivery_countries`)
-  4. Postcode * and town *. No full address yet: the shop asks for it once a deal is near.
+  4. Postcode * and town *. Street and number * since 2026-12-18 (Harold: the full address is more convenient, and the shop needs it to judge the delivery).
   5. Message (optional), hint: floor, lift, narrow stairs, questions about a piece.
   - Hidden honeypot field and Cloudflare Turnstile, loaded on `/demande/` only.
   - Under the button: reply within 5 working days; "as long as the sale is not concluded, the items

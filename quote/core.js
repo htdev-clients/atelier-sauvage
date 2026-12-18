@@ -9,7 +9,7 @@ export const LANGS = ["fr", "en", "nl", "de"];
 export const MAX_ITEMS = 20; // same limit in assets/js/quote.js
 export const SAFE_NUMBER = /^[0-9A-Za-z]{1,20}$/; // same rule in _plugins/catalog_generator.rb
 
-const LIMITS = { name: 100, email: 200, postcode: 12, town: 100, message: 3000 };
+const LIMITS = { name: 100, email: 200, street: 150, postcode: 12, town: 100, message: 3000 };
 
 // One line, no control characters (names and towns end up in email subjects and headers).
 export const line = (value, max) =>
@@ -58,12 +58,13 @@ export function checkRequest(body, catalogue) {
     name: line(body.name, LIMITS.name),
     email: line(body.email, LIMITS.email),
     country: line(body.country, 2).toUpperCase(),
+    street: line(body.street, LIMITS.street),
     postcode: line(body.postcode, LIMITS.postcode),
     town: line(body.town, LIMITS.town),
     message: text(body.message, LIMITS.message),
   };
   const countries = Array.isArray(catalogue?.countries) ? catalogue.countries : [];
-  if (!fields.name || !fields.email || !fields.postcode || !fields.town || !countries.includes(fields.country)) {
+  if (!fields.name || !fields.email || !fields.street || !fields.postcode || !fields.town || !countries.includes(fields.country)) {
     return { error: "missing", status: 400 };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return { error: "email", status: 400 };
@@ -114,7 +115,7 @@ export function toolLink(record, origin = SITE) {
     lang: r.lang,
     items: r.items.map((i) => i.number).join(","),
     name: r.name,
-    place: `${r.postcode} ${r.town}, ${country}`,
+    place: `${r.street}, ${r.postcode} ${r.town}, ${country}`,
     ref: r.id || "",
   });
   return `${origin}/outils/devis/#${params.toString()}`;
@@ -125,7 +126,7 @@ export function shopEmail(record, { origin = SITE } = {}) {
   const r = record;
   const tool = toolLink(r, origin);
   const country = COUNTRIES.fr[r.country] || r.country;
-  const where = `${r.postcode} ${r.town} (${country})`;
+  const where = `${r.street}, ${r.postcode} ${r.town} (${country})`;
   const numbers = r.items.map((i) => i.number).join(", ");
   const total = r.items.reduce((sum, i) => sum + (/^\d+$/.test(i.prix) ? Number(i.prix) : 0), 0);
   const subject = `Demande de devis : n° ${numbers} · ${r.postcode} ${r.town} (${country})`;
@@ -190,7 +191,7 @@ const VISITOR = {
     received: "Merci pour votre demande de devis. Nous l'avons bien reçue, pour ces objets :",
     number: "n°",
     delivery: "Livraison vers :",
-    next: "Nous regardons si la livraison est possible et vous répondons par e-mail dans les 5 jours ouvrables avec son prix.",
+    next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables, avec un prix ou pour chercher une solution ensemble.",
     onSale: "Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site.",
     reply: "Pour compléter votre demande, il suffit de répondre à cet e-mail.",
     bye: "À bientôt,",
@@ -201,7 +202,7 @@ const VISITOR = {
     received: "Thank you for your quote request. We have received it, for these pieces:",
     number: "no.",
     delivery: "Delivery to:",
-    next: "We will check whether delivery is possible and reply by email within 5 working days with its price.",
+    next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days, with a price or to look for a solution together.",
     onSale: "Until the sale is agreed, the pieces stay on sale, in the shop and on the site.",
     reply: "To add anything to your request, simply reply to this email.",
     bye: "Best wishes,",
@@ -212,7 +213,7 @@ const VISITOR = {
     received: "Bedankt voor je offerteaanvraag. We hebben je aanvraag goed ontvangen, voor deze objecten:",
     number: "nr.",
     delivery: "Levering naar:",
-    next: "We bekijken of levering mogelijk is en antwoorden je per e-mail binnen 5 werkdagen met de prijs.",
+    next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen, met een prijs of om samen een oplossing te zoeken.",
     onSale: "Zolang de verkoop niet rond is, blijven de objecten te koop, in de winkel en op de site.",
     reply: "Wil je nog iets toevoegen? Antwoord gewoon op deze e-mail.",
     bye: "Tot binnenkort,",
@@ -223,7 +224,7 @@ const VISITOR = {
     received: "Vielen Dank für Ihre Angebotsanfrage. Wir haben sie erhalten, für diese Objekte:",
     number: "Nr.",
     delivery: "Lieferung nach:",
-    next: "Wir prüfen, ob eine Lieferung möglich ist, und antworten Ihnen per E-Mail innerhalb von 5 Werktagen mit dem Preis.",
+    next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen, mit einem Preis oder um gemeinsam eine Lösung zu finden.",
     onSale: "Solange der Kauf nicht abgeschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website.",
     reply: "Möchten Sie etwas ergänzen? Antworten Sie einfach auf diese E-Mail.",
     bye: "Bis bald,",
@@ -237,7 +238,7 @@ export function visitorEmail(record) {
   const r = record;
   const t = VISITOR[r.lang] || VISITOR.fr;
   const country = (COUNTRIES[r.lang] || COUNTRIES.fr)[r.country] || r.country;
-  const where = `${r.postcode} ${r.town}, ${country}`;
+  const where = `${r.street}, ${r.postcode} ${r.town}, ${country}`;
 
   const itemList = r.items
     .map(
