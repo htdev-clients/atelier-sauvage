@@ -27,7 +27,7 @@ lang-exclusive: [fr]
       pour un client néerlandophone ou germanophone, écris-les en anglais si tu peux.
     </p>
 
-    {% if p.iban == blank or p.holder == blank %}
+    {% if p.iban == empty or p.holder == empty or p.iban == nil or p.holder == nil %}
     <p class="mt-4 max-w-3xl rounded-sm border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3">
       Les coordonnées bancaires ne sont pas encore dans le site (<code>_data/shop.yml</code>, <code>payment</code>) :
       l'e-mail n'aura ni IBAN ni QR code.

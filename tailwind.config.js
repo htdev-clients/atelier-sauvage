@@ -3,7 +3,8 @@ module.exports = {
     "./*.html",
     "./_layouts/**/*.html",
     "./_includes/**/*.html",
-    "./assets/js/**/*.js"
+    "./outils/**/*.html",
+    "./assets/js/**/*.{js,mjs}"
   ],
   safelist: [
     'translate-y-24',
