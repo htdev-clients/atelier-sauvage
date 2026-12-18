@@ -10,6 +10,32 @@ same traps.
 
 ## 2026-12-18
 
+### The quote tool is gone: the shop writes the price by email
+
+**Context.** Harold: the request already says which pieces and where; his mum only has to decide whether delivery is
+possible and at what price, agree by email, then send an invoice. She makes invoices in Falco (PDF and Peppol), which
+print the bank account, the BIC and a structured communication. The tool asked for things she would not fill in.
+
+**Decision.**
+- `/outils/devis/`, its scripts, the structured communication and the EPC QR code are removed (last version: commit
+  `bbb755f`). No bank details in the repo: they come with Falco's invoice.
+- What never changes from one quote to the next (seller, withdrawal and its form, return cost, guarantee, complaints)
+  goes out as a **PDF with the visitor's automatic copy**, made from `/livraison-retours/` by `scripts/conditions_pdf.mjs`.
+  If that copy fails or leaves without its PDFs, a third email tells the shop to attach them to the quote.
+- What changes is an email **already written in the customer's language** (`quote/reply.js`): pieces, prices, address,
+  pickup total, the sentences to accept. Three blanks: delivery price, total, known defects.
+- **The estimated maximum return cost is the delivery price in the quote** (CDE VI.45 §1 9° wants one for pieces that
+  cannot go by post), so the shop has nothing to estimate.
+- Delivery time in the quote: 30 days after payment, the law's own limit (VI.43). The shop can shorten it.
+
+**Worth knowing.** The button is a `mailto:` link of 2,000 to 2,500 characters. Some mail programs cut links that long;
+the text under the button is there for that. Try it once in the shop's Gmail before launch.
+
+### The registered seat is written "4802 Verviers"
+
+As the company register and the shop's own invoices write it (Harold, 2026-12-18). It sits in `_data/shop.yml`
+(`company.seat`) and in `quote/core.js` (`COMPANY`).
+
 ### Blind review of the legal texts: what changed and why
 
 **Context.** A blind review of branch `devis` (commit 204d6c7) gave 29 findings, each checked at its source before
@@ -18,7 +44,7 @@ acting. Outcome of each one: `quote-request/README.md` in the HTDev client folde
 **Decision.**
 - **The shop's confirmation concludes the sale, not the customer's yes.** Pieces stay on sale for everyone until then
   (Harold), so a quote that could be accepted and paid at once could sell one piece twice. The quote therefore holds no
-  IBAN and no QR code: they go with the confirmation and the invoice.
+  bank details: they go with the invoice.
 - **The withdrawal form has no honeypot,** and its Function acknowledges the customer before telling the shop. A browser
   that fills the hidden field in made the page say "received" for a statement nobody had.
 - **The EU guarantee notice is attached to the visitor's copy of the request** (`assets/legal/`): the law wants it on a
@@ -37,6 +63,8 @@ acting. Outcome of each one: `quote-request/README.md` in the HTDev client folde
 
 ### Legal pages, withdrawal function and the shop's quote tool
 
+(The quote tool was removed on 2026-12-18, see above.)
+
 **Context.** Selling at a distance (a quote by email, a "yes" by email) brings the 14-day withdrawal right,
 the model withdrawal texts, the EU guarantee notice and fuller privacy information. Harold chose the
 2-year guarantee for every piece (no shorter second-hand period).
@@ -49,12 +77,9 @@ customer's language with every required text, the structured communication and t
 **Worth knowing.**
 - `lang-exclusive: [fr]` (with a hyphen) builds a page in one language only; `lang: fr` alone still
   builds `/en/`, `/nl/` and `/de/` copies.
-- The withdrawal texts are the official model texts and sit in two places (`_includes/conditions/<lang>.html`
-  and `assets/js/quote-compose.mjs`): change both or neither, and never rephrase them.
+- The withdrawal texts are the official model texts (`_includes/conditions/<lang>.html`): never rephrase them.
 - The EU guarantee notice must not be edited (Reg. 2025/1960): the Commission's files are used as they come.
   There is no English PNG, so English uses the SVG.
-- The structured communication goes in the EPC QR's structured remittance field, written
-  `+++123/4567/89012+++` (Febelfin). Scan it with real banking apps before launch.
 - `wrangler pages dev` refuses today's date as compatibility date (the local runtime is older): pass
   `--compatibility-date 2026-04-01`.
 

@@ -7,8 +7,8 @@ nav_solid: true
 {% comment %}
   Delivery, withdrawal and guarantee: what a customer buying at a distance must be told (docs/quote-request-brief.md,
   section 4, checklist B). The text of each language is in _includes/conditions/<lang>.html; the EU guarantee notice
-  in _includes/guarantee-notice.html. The quote emails (assets/js/quote-compose.mjs) link to its anchors:
-  #livraison, #retractation, #formulaire, #garantie, #reclamations.
+  in _includes/guarantee-notice.html. scripts/conditions_pdf.mjs turns the article below into the PDFs attached to the
+  automatic copy of each request (assets/legal/conditions-<lang>.pdf).
 {% endcomment %}
 {% assign t = site.data.translations[site.active_lang] %}
 

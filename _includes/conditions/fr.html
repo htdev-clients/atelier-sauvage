@@ -1,6 +1,7 @@
 {% comment %}
-French text of /livraison-retours/ (livraison-retours.html). Keep the four languages in step, and the withdrawal
-texts in step with the quote (assets/js/quote-compose.mjs, TEXTS.fr.model and .form). Sources, checked 2026-12-15:
+French text of /livraison-retours/ (livraison-retours.html). Keep the four languages in step. The same
+text goes out as a PDF with each request's automatic copy: after a change, run scripts/conditions_pdf.mjs (a test fails
+otherwise). Never rephrase the withdrawal texts in the two blockquotes. Sources, checked 2026-12-15:
 standard information on withdrawal and model form = Code de droit économique, Book VI, Annexes 1 and 2 (Annex 1
 instruction (3) as replaced by the law of 19 July 2026); withdrawal function = CDE art. VI.61/2 (labels "renoncer au
 contrat ici" and "confirmer la rétractation"); guarantee = ancien Code civil art. 1649bis to 1649octies; EU notice =
@@ -25,8 +26,8 @@ Implementing Regulation (EU) 2025/1960. docs/quote-request-brief.md, section 4.
   <h2>Acheter à distance</h2>
   <ol>
     <li>Vous choisissez un ou plusieurs objets dans le <a href="/catalogue/">catalogue</a>, cliquez sur « Demander un devis » et nous dites où vous habitez.</li>
-    <li>Dans les 5 jours ouvrables (plus tard pendant nos fermetures), nous vous disons par e-mail si la livraison est possible. Si elle ne l'est pas, nous cherchons une solution avec vous. Si elle l'est, vous recevez un devis : le prix des objets et de la livraison, l'état de chaque objet et ses défauts connus, le délai de livraison, et les informations de cette page.</li>
-    <li>Pour acheter, vous répondez à cet e-mail que vous acceptez le devis, avec la livraison ou en venant chercher les objets au magasin, et, sur une ligne à part, les défauts connus qu'il décrit.</li>
+    <li>Dans les 5 jours ouvrables (plus tard pendant nos fermetures), nous vous disons par e-mail si la livraison est possible. Si elle ne l'est pas, nous cherchons une solution avec vous. Si elle l'est, vous recevez un devis : le prix des objets et de la livraison, le délai, et les défauts connus des objets s'il y en a. Les informations de cette page sont jointes, en PDF, à l'e-mail qui confirme votre demande.</li>
+    <li>Pour acheter, vous répondez à cet e-mail que vous acceptez le devis, avec la livraison ou en venant chercher les objets au magasin, et, sur une ligne à part, les défauts connus s'il en décrit.</li>
     <li>Nous vérifions que les objets sont toujours disponibles et vous confirmons la vente par e-mail, avec la facture. La vente est conclue à ce moment-là : jusque-là, ni vous ni nous ne sommes engagés. Vous payez alors par virement, puis nous livrons.</li>
   </ol>
   <p>Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site web : si l'un d'eux est vendu entre-temps, nous vous prévenons et pouvons vous envoyer un nouveau devis pour les autres.</p>
@@ -41,7 +42,7 @@ Implementing Regulation (EU) 2025/1960. docs/quote-request-brief.md, section 4.
 
 <section id="retractation" class="mt-12 scroll-mt-28">
   <h2>Droit de rétractation</h2>
-  <p>Il s'applique aux achats conclus à distance, sur devis accepté par e-mail, par un consommateur (une personne qui achète pour un usage privé). Vous pouvez l'exercer dès la conclusion de la vente, sans attendre la livraison. Un achat conclu au magasin n'y donne pas droit. Voici les informations standardisées sur la rétractation, telles qu'elles figurent dans chaque devis.</p>
+  <p>Il s'applique aux achats conclus à distance, sur devis accepté par e-mail, par un consommateur (une personne qui achète pour un usage privé). Vous pouvez l'exercer dès la conclusion de la vente, sans attendre la livraison. Un achat conclu au magasin n'y donne pas droit. Voici les informations standardisées sur la rétractation, avec les coordonnées du magasin.</p>
   <blockquote>
     <p>Vous avez le droit de vous rétracter du présent contrat sans donner de motif dans un délai de quatorze jours.</p>
     <p>Le délai de rétractation expire 14 jours après le jour où vous-même, ou un tiers autre que le transporteur et désigné par vous, prend physiquement possession du bien (si vous achetez plusieurs objets livrés séparément : du dernier bien).</p>
@@ -50,10 +51,10 @@ Implementing Regulation (EU) 2025/1960. docs/quote-request-brief.md, section 4.
     <h4>Effets de la rétractation</h4>
     <p>En cas de rétractation de votre part du présent contrat, nous vous rembourserons tous les paiements reçus de vous, y compris les frais de livraison (à l'exception des frais supplémentaires découlant du fait que vous avez choisi, le cas échéant, un mode de livraison autre que le mode moins coûteux de livraison standard proposé par nous) sans retard excessif et, en tout état de cause, au plus tard quatorze jours à compter du jour où nous sommes informés de votre décision de rétractation du présent contrat. Nous procéderons au remboursement en utilisant le même moyen de paiement que celui que vous aurez utilisé pour la transaction initiale, sauf si vous convenez expressément d'un moyen différent; en tout état de cause, ce remboursement n'occasionnera pas de frais pour vous. Nous pouvons différer le remboursement jusqu'à ce que nous ayons reçu le bien ou jusqu'à ce que vous ayez fourni une preuve d'expédition du bien, la date retenue étant celle du premier de ces faits.</p>
     <p>Vous devrez renvoyer ou rendre le bien, à nous-mêmes, sans retard excessif et, en tout état de cause, au plus tard 14 jours après que vous nous aurez communiqué votre décision de rétractation du présent contrat. Ce délai est réputé respecté si vous renvoyez le bien avant l'expiration du délai de quatorze jours.</p>
-    <p>Vous devrez prendre en charge les frais directs de renvoi du bien. Ces frais sont estimés à un maximum d'environ ... EUR (le montant indiqué dans votre devis).</p>
+    <p>Vous devrez prendre en charge les frais directs de renvoi du bien. Ces frais sont estimés à un maximum d'environ le prix de la livraison indiqué dans votre devis.</p>
     <p>Votre responsabilité n'est engagée qu'à l'égard de la dépréciation du bien résultant de manipulations autres que celles nécessaires pour établir la nature, les caractéristiques et le bon fonctionnement de ce bien.</p>
   </blockquote>
-  <p>Nos meubles et grands objets ne peuvent normalement pas être renvoyés par la poste : leur renvoi peut coûter cher. Chaque devis en donne une estimation maximale, en général proche du prix de la livraison.</p>
+  <p>Nos meubles et grands objets ne peuvent normalement pas être renvoyés par la poste : leur renvoi peut coûter cher, à peu près autant que la livraison.</p>
   <p class="mt-6"><a href="/retractation/" class="no-underline inline-block border border-stone-800 text-stone-800 px-6 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ w.function_label }}</a></p>
 
   <h3 id="formulaire" class="scroll-mt-28">Modèle de formulaire de rétractation</h3>

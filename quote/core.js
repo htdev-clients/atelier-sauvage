@@ -1,8 +1,11 @@
 // The quote request's logic, without network or storage: checking a request against the build's
-// /catalogue.json, and the two emails (to the shop in French, to the visitor in their language).
+// /catalogue.json, and the two emails (to the shop in French, to the visitor in their language). The quote the shop then
+// sends is written in quote/reply.js.
 // Used by functions/api/devis.js; tested by quote/core.test.mjs (`node --test quote/`).
 //
 // Client-facing texts: no em-dash (HTDev rule).
+
+import { mailtoLink, quoteReply } from "./reply.js";
 
 export const SITE = "https://ateliersauvageheusy.be";
 export const LANGS = ["fr", "en", "nl", "de"];
@@ -104,27 +107,30 @@ const COUNTRIES = {
 
 const LANGUAGE_NAMES_FR = { fr: "français", en: "anglais", nl: "néerlandais", de: "allemand" };
 
-/**
- * The link that opens the shop's quote tool (outils/devis.html) filled in with this request. The details
- * travel in the part after "#", which the browser never sends to a server.
- */
-export function toolLink(record, origin = SITE) {
-  const r = record;
-  const country = COUNTRIES[r.lang]?.[r.country] || COUNTRIES.fr[r.country] || r.country;
-  const params = new URLSearchParams({
-    lang: r.lang,
-    items: r.items.map((i) => i.number).join(","),
-    name: r.name,
-    place: `${r.street}, ${r.postcode} ${r.town}, ${country}`,
-    ref: r.id || "",
+/** The quote to send back, already written in the visitor's language (quote/reply.js). */
+export const replyFor = (record) =>
+  quoteReply(record, {
+    place: placeOf(record),
+    link: `${SITE}${record.lang === "fr" ? "" : `/${record.lang}`}/livraison-retours/`,
+    signature: [...SIGNATURE.slice(0, 2), PHONE, COMPANY],
   });
-  return `${origin}/outils/devis/#${params.toString()}`;
-}
+
+const placeOf = (r) => `${r.street}, ${r.postcode} ${r.town}, ${(COUNTRIES[r.lang] || COUNTRIES.fr)[r.country] || r.country}`;
+
+// What happens after the visitor's request, for the shop. Falco is the shop's invoicing program.
+const SHOP_BUTTON = "Le bouton ouvre un e-mail au client, déjà écrit dans sa langue.";
+const SHOP_BLANKS =
+  "À compléter à la place des « ... » : le prix de la livraison, le total, et les défauts connus (sans défaut connu, effacer les deux lignes qui en parlent). Si la livraison n'est pas possible, effacer le texte et proposer une autre solution.";
+const SHOP_STEPS = [
+  "Quand le client accepte, vérifier que les objets sont encore là.",
+  "Faire la facture dans Falco et l'envoyer au client par e-mail, en écrivant que la vente est confirmée. Mettre les objets en « Vendu » dans le tableau du catalogue.",
+  "Livrer une fois le virement reçu.",
+];
 
 /** The shop's email, in French. Reply-To is the visitor: answering it writes to them. */
-export function shopEmail(record, { origin = SITE } = {}) {
+export function shopEmail(record) {
   const r = record;
-  const tool = toolLink(r, origin);
+  const reply = replyFor(r);
   const country = COUNTRIES.fr[r.country] || r.country;
   const where = `${r.street}, ${r.postcode} ${r.town} (${country})`;
   const numbers = r.items.map((i) => i.number).join(", ");
@@ -158,8 +164,15 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
 <p style="margin:20px 0 4px;font-weight:bold">Objets (${r.items.length})</p>
 <table style="border-collapse:collapse;${FONT}">${itemRows}</table>
 <p style="margin:8px 0 0">Total des objets : <b>${total} €</b> (sans la livraison)</p>
-<p style="margin:20px 0 0"><a href="${esc(tool)}" style="display:inline-block;padding:10px 18px;background:#292524;color:#fafaf9;text-decoration:none;font-weight:bold">Préparer le devis</a></p>
-<p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit directement à ${esc(r.name)} (${esc(r.email)}).${r.id ? ` Référence : ${esc(r.id)}` : ""}</p>
+<p style="margin:20px 0 0"><a href="${esc(mailtoLink(r.email, reply))}" style="display:inline-block;padding:10px 18px;background:#292524;color:#fafaf9;text-decoration:none;font-weight:bold">Écrire le devis</a></p>
+<p style="margin:8px 0 0">${esc(SHOP_BUTTON)}</p>
+<p style="margin:8px 0 0">${esc(SHOP_BLANKS)}</p>
+<p style="margin:20px 0 4px;font-weight:bold">Et ensuite</p>
+<ol style="margin:0;padding-left:20px">${SHOP_STEPS.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ol>
+<p style="margin:20px 0 4px;font-weight:bold">Le texte du devis, à copier si le bouton n'ouvre rien</p>
+<p style="margin:0 0 8px;color:#78716c">Objet : ${esc(reply.subject)}</p>
+<div style="margin:0;padding:12px 14px;border:1px solid #d6d3d1;white-space:pre-wrap">${esc(reply.body)}</div>
+<p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit aussi directement à ${esc(r.name)} (${esc(r.email)}).${r.id ? ` Référence : ${esc(r.id)}` : ""}</p>
 </div>`;
 
   const textBody = [
@@ -176,9 +189,16 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
     "",
     `Total des objets : ${total} € (sans la livraison)`,
     "",
-    `Préparer le devis : ${tool}`,
+    "Et ensuite :",
+    ...SHOP_STEPS.map((s, n) => `${n + 1}. ${s}`),
     "",
-    `Répondre à cet e-mail écrit directement à ${r.name} (${r.email}).${r.id ? ` Référence : ${r.id}` : ""}`,
+    `Le texte du devis, à envoyer à ${r.email}. ${SHOP_BLANKS}`,
+    "",
+    `Objet : ${reply.subject}`,
+    "",
+    reply.body,
+    "",
+    `Répondre à cet e-mail écrit aussi directement à ${r.name} (${r.email}).${r.id ? ` Référence : ${r.id}` : ""}`,
   ].join("\n");
 
   return { subject, html, text: textBody };
@@ -194,7 +214,7 @@ const VISITOR = {
     next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables (plus tard pendant nos fermetures), avec un prix ou pour chercher une solution ensemble.",
     onSale: "Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site.",
     reply: "Pour compléter votre demande, il suffit de répondre à cet e-mail.",
-    notice: "En pièce jointe : la notice officielle de l'Union européenne sur la garantie légale de conformité.",
+    attached: "En pièces jointes : nos conditions de vente (livraison, droit de rétractation, garantie) et la notice officielle de l'Union européenne sur la garantie légale.",
     bye: "À bientôt,",
   },
   en: {
@@ -206,7 +226,7 @@ const VISITOR = {
     next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days (later when we are closed), with a price or to look for a solution together.",
     onSale: "Until the sale is agreed, the pieces stay on sale, in the shop and on the site.",
     reply: "To add anything to your request, simply reply to this email.",
-    notice: "Attached: the official European Union notice on the legal guarantee of conformity.",
+    attached: "Attached: our terms of sale (delivery, right of withdrawal, guarantee) and the official European Union notice on the legal guarantee.",
     bye: "Best wishes,",
   },
   nl: {
@@ -218,7 +238,7 @@ const VISITOR = {
     next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen (later tijdens onze sluitingsperiodes), met een prijs of om samen een oplossing te zoeken.",
     onSale: "Zolang de verkoop niet rond is, blijven de objecten te koop, in de winkel en op de site.",
     reply: "Wil je nog iets toevoegen? Antwoord gewoon op deze e-mail.",
-    notice: "In bijlage: de officiële kennisgeving van de Europese Unie over de wettelijke conformiteitsgarantie.",
+    attached: "In bijlage: onze verkoopvoorwaarden (levering, herroepingsrecht, garantie) en de officiële kennisgeving van de Europese Unie over de wettelijke garantie.",
     bye: "Tot binnenkort,",
   },
   de: {
@@ -230,7 +250,7 @@ const VISITOR = {
     next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen (später, wenn wir geschlossen haben), mit einem Preis oder um gemeinsam eine Lösung zu finden.",
     onSale: "Solange der Kauf nicht abgeschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website.",
     reply: "Möchten Sie etwas ergänzen? Antworten Sie einfach auf diese E-Mail.",
-    notice: "Im Anhang: die offizielle Mitteilung der Europäischen Union über das gesetzliche Gewährleistungsrecht.",
+    attached: "Im Anhang: unsere Verkaufsbedingungen (Lieferung, Widerrufsrecht, Gewährleistung) und die offizielle Mitteilung der Europäischen Union über das gesetzliche Gewährleistungsrecht.",
     bye: "Bis bald,",
   },
 };
@@ -238,7 +258,8 @@ const VISITOR = {
 // The emails the website sends end with the shop and, as company law asks (CSA art. 2:20), the company behind it.
 // Keep the company line in step with _data/shop.yml (company).
 export const SIGNATURE = ["Atelier Sauvage", "Chaussée de Theux 59, 4802 Verviers", "ateliersauvageheusy.be"];
-export const COMPANY = "HAMAPA SRL · Avenue Prince Baudouin 19, 4802 Heusy · BE 1000.380.596 · RPM Liège, division Verviers";
+const PHONE = "+32 495 29 22 25";
+export const COMPANY = "HAMAPA SRL · Avenue Prince Baudouin 19, 4802 Verviers · BE 1000.380.596 · RPM Liège, division Verviers";
 export const companyHtml = `<p style="margin:20px 0 0;color:#78716c;font-size:13px">${esc(COMPANY)}</p>`;
 
 /** The EU notice on the legal guarantee (Regulation (EU) 2025/1960), attached to the visitor's copy. */
@@ -250,12 +271,42 @@ export const noticeFile = (lang) => {
   };
 };
 
-/** The visitor's copy, in their language. Reply-To is the shop. `notice`: the EU notice is attached. */
-export function visitorEmail(record, { notice = false } = {}) {
+/** The terms of sale as a PDF, attached to the visitor's copy: the page /livraison-retours/ (scripts/conditions_pdf.mjs). */
+export const termsFile = (lang) => {
+  const l = pickLang(lang);
+  return {
+    path: `/assets/legal/conditions-${l}.pdf`,
+    filename: { fr: "Conditions de vente.pdf", en: "Terms of sale.pdf", nl: "Verkoopvoorwaarden.pdf", de: "Verkaufsbedingungen.pdf" }[l],
+  };
+};
+
+/**
+ * To the shop, when the visitor's copy did not go out, or went out without its two PDFs: they hold what the law wants the
+ * customer to have in hand before buying, so they must travel with the quote instead.
+ */
+export function copyProblemEmail(record, { sent = false, attached = false } = {}) {
+  const r = record;
+  const lines = [
+    sent
+      ? `La copie automatique de la demande est partie chez ${r.name} (${r.email}), mais sans ses deux PDF (conditions de vente et garantie légale).`
+      : `La copie automatique de la demande n'a pas pu être envoyée à ${r.name} (${r.email}).`,
+    attached
+      ? "Les deux PDF sont joints à cet e-mail : les ajouter au devis avant de l'envoyer. Le client doit les avoir reçus avant d'acheter."
+      : "Les deux PDF manquent aussi ici : prévenir Harold avant d'envoyer le devis. Le client doit les avoir reçus avant d'acheter.",
+    ...(sent ? [] : ["Si le devis revient aussi en erreur, l'adresse e-mail est sans doute mal écrite."]),
+  ];
+  return {
+    subject: `À joindre au devis de ${r.name} : les conditions de vente`,
+    html: `<div style="${FONT}">${lines.map((l) => `<p>${esc(l)}</p>`).join("")}</div>`,
+    text: lines.join("\n\n"),
+  };
+}
+
+/** The visitor's copy, in their language. Reply-To is the shop. `attached`: the two PDFs (terms, EU notice) are there. */
+export function visitorEmail(record, { attached = false } = {}) {
   const r = record;
   const t = VISITOR[r.lang] || VISITOR.fr;
-  const country = (COUNTRIES[r.lang] || COUNTRIES.fr)[r.country] || r.country;
-  const where = `${r.street}, ${r.postcode} ${r.town}, ${country}`;
+  const where = placeOf(r);
 
   const itemList = r.items
     .map(
@@ -272,7 +323,7 @@ export function visitorEmail(record, { notice = false } = {}) {
 <p>${esc(t.next)}</p>
 <p>${esc(t.onSale)}</p>
 <p>${esc(t.reply)}</p>
-${notice ? `<p>${esc(t.notice)}</p>
+${attached ? `<p>${esc(t.attached)}</p>
 ` : ""}<p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>").replace("ateliersauvageheusy.be", `<a href="${SITE}${r.lang === "fr" ? "" : `/${r.lang}`}/" style="color:#292524">ateliersauvageheusy.be</a>`)}</p>
 ${companyHtml}
 </div>`;
@@ -289,7 +340,7 @@ ${companyHtml}
     t.onSale,
     "",
     t.reply,
-    ...(notice ? ["", t.notice] : []),
+    ...(attached ? ["", t.attached] : []),
     "",
     t.bye,
     ...SIGNATURE,

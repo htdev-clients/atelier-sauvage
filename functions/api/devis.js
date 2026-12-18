@@ -7,10 +7,10 @@
 //    nothing is lost if an email fails.
 // 4. Emails the shop (French, Reply-To = the visitor) and the visitor (their language, Reply-To = the shop)
 //    through Resend, when RESEND_API_KEY, QUOTE_FROM and QUOTE_TO are set, each with one retry. The visitor's copy
-//    carries the EU notice on the legal guarantee as a PDF (assets/legal/), which the law asks for on a durable
-//    medium before a distance sale. If the shop's email fails, the
-//    visitor is told it did not go through (it stays in KV), rather than waiting for an answer that will
-//    never come.
+//    carries two PDFs (assets/legal/): the terms of sale and the EU notice on the legal guarantee, which the law asks
+//    for on a durable medium before a distance sale. If that copy fails, or goes out without them, a third email tells
+//    the shop to attach them to the quote. If the shop's email fails, the visitor is told it did not go through (it
+//    stays in KV), rather than waiting for an answer that will never come.
 //
 // Answers JSON: { ok: true } or { ok: false, error: "<code>", items? }; the page shows the text for the code
 // (translations.<lang>.quote.error_<code>).
@@ -23,7 +23,7 @@
 //                         secret, and the live site refuses every request
 //   RESEND_API_BASE       optional, for local tests only
 
-import { checkRequest, isProduction, noticeFile, shopEmail, visitorEmail } from "../../quote/core.js";
+import { checkRequest, copyProblemEmail, isProduction, noticeFile, shopEmail, termsFile, visitorEmail } from "../../quote/core.js";
 import { TURNSTILE_TEST_SECRET, fail, json, newId, sendEmailWithRetry, siteAttachment, turnstileOk } from "../../quote/net.js";
 
 const RETENTION_SECONDS = 365 * 24 * 3600;
@@ -95,7 +95,7 @@ export const onRequestPost = async ({ request, env }) => {
 
   const from = `Atelier Sauvage <${env.QUOTE_FROM}>`;
   try {
-    const mail = shopEmail(record, { origin: new URL(request.url).origin });
+    const mail = shopEmail(record);
     await sendEmailWithRetry(env, `${id}-shop`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...mail });
     record.emailed.shop = true;
   } catch (err) {
@@ -105,18 +105,28 @@ export const onRequestPost = async ({ request, env }) => {
 
   let attachments = [];
   try {
-    const { path, filename } = noticeFile(record.lang);
-    attachments = [await siteAttachment(env, request.url, path, filename)];
+    attachments = await Promise.all(
+      [termsFile(record.lang), noticeFile(record.lang)].map(({ path, filename }) => siteAttachment(env, request.url, path, filename))
+    );
   } catch (err) {
-    console.error("devis: guarantee notice unreadable, copy sent without it", id, err);
+    console.error("devis: terms or guarantee notice unreadable, copy sent without them", id, err);
   }
+  const attached = attachments.length > 0;
+  const files = attached ? { attachments } : {};
   try {
-    const mail = visitorEmail(record, { notice: attachments.length > 0 });
-    await sendEmailWithRetry(env, `${id}-visitor`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...mail, ...(attachments.length ? { attachments } : {}) });
+    const mail = visitorEmail(record, { attached });
+    await sendEmailWithRetry(env, `${id}-visitor`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...mail, ...files });
     record.emailed.visitor = true;
   } catch (err) {
-    // The shop has the request; the visitor only misses their copy.
     console.error("devis: visitor email failed", id, err);
+  }
+  if (!record.emailed.visitor || !attached) {
+    try {
+      const mail = copyProblemEmail(record, { sent: record.emailed.visitor, attached });
+      await sendEmailWithRetry(env, `${id}-copy`, { from, to: [env.QUOTE_TO], reply_to: record.email, ...mail, ...files });
+    } catch (err) {
+      console.error("devis: the shop was not told about the visitor's copy", id, err);
+    }
   }
 
   if (stored) {

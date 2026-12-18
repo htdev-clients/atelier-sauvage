@@ -3,7 +3,6 @@ module.exports = {
     "./*.html",
     "./_layouts/**/*.html",
     "./_includes/**/*.html",
-    "./outils/**/*.html",
     "./assets/js/**/*.{js,mjs}"
   ],
   safelist: [

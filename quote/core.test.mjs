@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { COMPANY, checkRequest, isProduction, noticeFile, shopEmail, toolLink, visitorEmail } from "./core.js";
+import { COMPANY, checkRequest, copyProblemEmail, isProduction, noticeFile, replyFor, shopEmail, termsFile, visitorEmail } from "./core.js";
 
 const catalogue = {
   countries: ["BE", "NL", "DE", "FR", "LU"],
@@ -94,16 +94,16 @@ test("the visitor's email is in their language, with links to their language's p
   assert.match(nl.text, /Levering naar: Vrijthof 12, 6211 AB Maastricht, Nederland/);
 });
 
-test("the visitor's email: the company, and the EU notice only when it is attached", () => {
+test("the visitor's email: the company, and the two PDFs only when they are attached", () => {
   for (const lang of ["fr", "en", "nl", "de"]) {
     const { record } = checkRequest({ ...good, lang }, catalogue);
     const without = visitorEmail(record);
-    const mail = visitorEmail(record, { notice: true });
-    const line = { fr: "En pièce jointe", en: "Attached:", nl: "In bijlage", de: "Im Anhang" }[lang];
+    const mail = visitorEmail(record, { attached: true });
+    const line = { fr: "En pièces jointes", en: "Attached:", nl: "In bijlage", de: "Im Anhang" }[lang];
     assert.ok(mail.html.includes(line) && mail.text.includes(line), lang);
     assert.ok(!without.html.includes(line) && !without.text.includes(line), lang);
     assert.ok(mail.html.includes(COMPANY) && mail.text.includes(COMPANY), lang);
-    assert.ok(existsSync(new URL(`..${noticeFile(lang).path}`, import.meta.url)), lang);
+    for (const file of [termsFile(lang), noticeFile(lang)]) assert.ok(existsSync(new URL(`..${file.path}`, import.meta.url)), file.path);
   }
 });
 
@@ -116,17 +116,48 @@ test("the live site is told apart from previews", () => {
   }
 });
 
-test("the shop email links to the quote tool, filled in through the URL fragment", () => {
+test("the quote to send back: the visitor's language, pieces, prices, address, both totals, the sentences to accept", () => {
+  const words = {
+    fr: [/^Bonjour Anna Janssens,/, "Pays-Bas : ... €", "m'engage à payer", "/livraison-retours/"],
+    en: [/^Hello Anna Janssens,/, "Netherlands: ... €", "agree to pay", "/en/livraison-retours/"],
+    nl: [/^Hallo Anna Janssens,/, "Nederland: ... €", "te betalen", "/nl/livraison-retours/"],
+    de: [/^Guten Tag Anna Janssens,/, "Niederlande: ... €", "zu zahlen", "/de/livraison-retours/"],
+  };
+  for (const lang of ["fr", "en", "nl", "de"]) {
+    const { subject, body } = replyFor(checkRequest({ ...good, lang }, catalogue).record);
+    const [hello, ...rest] = words[lang];
+    assert.match(body, hello);
+    for (const part of [...rest, "350 €", "275 €", "625 €", "Vrijthof 12, 6211 AB Maastricht", COMPANY, "+32 495 29 22 25"]) {
+      assert.ok(body.includes(part), `${lang}: ${part}`);
+    }
+    assert.match(subject, /12, 24b$/);
+    assert.equal(body.match(/\.\.\./g).length, 3, `${lang}: delivery, total, defects`);
+    assert.doesNotMatch(subject + body, /—|undefined/);
+  }
+});
+
+test("a piece without a price leaves the totals to fill in", () => {
+  const { record } = checkRequest(good, { ...catalogue, items: { ...catalogue.items, 12: { description: "Commode", prix: "Sur demande", sold: false } } });
+  const { body } = replyFor(record);
+  assert.ok(!body.includes("275 €\n\n") && !/ophaalt: 275/.test(body));
+  assert.match(body, /ophaalt: \.\.\. €/);
+});
+
+test("the shop's email opens the quote in one click: a mailto: link to the visitor, the same text to copy", () => {
+  const { record } = checkRequest({ ...good, name: 'Zoë "Z" & <b>Co</b>', email: "zoe+a@example.be" }, catalogue);
+  const mail = shopEmail(record);
+  const href = mail.html.match(/href="(mailto:[^"]+\?subject=[^"]+)"/)[1].replace(/&amp;/g, "&");
+  assert.ok(href.startsWith("mailto:zoe%2Ba@example.be?subject="));
+  const query = new URLSearchParams(href.split("?")[1]);
+  const reply = replyFor(record);
+  assert.equal(query.get("subject"), reply.subject);
+  assert.equal(query.get("body").replace(/\r\n/g, "\n"), reply.body);
+  assert.ok(mail.text.includes(reply.body));
+  assert.ok(!mail.html.includes("<b>Co</b>"));
+});
+
+test("the shop is told when the visitor's copy, or its PDFs, did not go out", () => {
   const { record } = checkRequest(good, catalogue);
-  const r = { ...record, id: "20261215-120000-abc123" };
-  const link = toolLink(r, "https://devis.atelier-sauvage.pages.dev");
-  assert.ok(link.startsWith("https://devis.atelier-sauvage.pages.dev/outils/devis/#"));
-  const params = new URLSearchParams(link.split("#")[1]);
-  assert.equal(params.get("lang"), "nl");
-  assert.equal(params.get("items"), "12,24b");
-  assert.equal(params.get("ref"), "20261215-120000-abc123");
-  assert.match(params.get("place"), /Nederland$/);
-  const mail = shopEmail(r, { origin: "https://devis.atelier-sauvage.pages.dev" });
-  assert.ok(mail.html.includes("Préparer le devis"));
-  assert.ok(mail.text.includes("https://devis.atelier-sauvage.pages.dev/outils/devis/#"));
+  assert.match(copyProblemEmail(record, { sent: false, attached: true }).text, /n'a pas pu être envoyée à Anna Janssens[\s\S]*joints à cet e-mail/);
+  assert.match(copyProblemEmail(record, { sent: true, attached: false }).text, /sans ses deux PDF[\s\S]*prévenir Harold/);
 });

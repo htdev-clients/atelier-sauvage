@@ -1,6 +1,6 @@
 {% comment %}
-German text of /de/livraison-retours/. Keep in step with fr.html (sources there) and with the quote
-(assets/js/quote-compose.mjs, TEXTS.de.model and .form). Withdrawal texts: Directive 2011/83/EU, Anhang I(A) and
+German text of /de/livraison-retours/. Keep in step with fr.html (sources there), then run
+scripts/conditions_pdf.mjs. Withdrawal texts: Directive 2011/83/EU, Anhang I(A) and
 I(B), as amended by Directive (EU) 2023/2673 (labels "Vertrag widerrufen" and "Widerruf bestätigen").
 {% endcomment %}
 {% assign c = site.data.shop.company %}
@@ -22,8 +22,8 @@ I(B), as amended by Directive (EU) 2023/2673 (labels "Vertrag widerrufen" and "W
   <h2>Kauf aus der Ferne</h2>
   <ol>
     <li>Sie wählen ein oder mehrere Objekte im <a href="/catalogue/">Katalog</a>, klicken auf „Angebot anfragen“ und sagen uns, wo Sie wohnen.</li>
-    <li>Innerhalb von 5 Werktagen (später, wenn wir geschlossen haben) sagen wir Ihnen per E-Mail, ob eine Lieferung möglich ist. Wenn nicht, suchen wir mit Ihnen eine Lösung. Wenn ja, erhalten Sie ein Angebot: den Preis der Objekte und der Lieferung, den Zustand jedes Objekts und seine bekannten Mängel, die Lieferfrist und die Informationen dieser Seite.</li>
-    <li>Um zu kaufen, antworten Sie auf diese E-Mail, dass Sie das Angebot annehmen, mit Lieferung oder mit Abholung im Laden, und, in einer eigenen Zeile, die darin beschriebenen bekannten Mängel akzeptieren.</li>
+    <li>Innerhalb von 5 Werktagen (später, wenn wir geschlossen haben) sagen wir Ihnen per E-Mail, ob eine Lieferung möglich ist. Wenn nicht, suchen wir mit Ihnen eine Lösung. Wenn ja, erhalten Sie ein Angebot: den Preis der Objekte und der Lieferung, die Lieferfrist und die bekannten Mängel der Objekte, falls es welche gibt. Die Informationen dieser Seite hängen als PDF an der E-Mail, die Ihre Anfrage bestätigt.</li>
+    <li>Um zu kaufen, antworten Sie auf diese E-Mail, dass Sie das Angebot annehmen, mit Lieferung oder mit Abholung im Laden, und, in einer eigenen Zeile, die bekannten Mängel akzeptieren, falls es welche beschreibt.</li>
     <li>Wir prüfen, ob die Objekte noch verfügbar sind, und bestätigen Ihnen den Kauf per E-Mail mit der Rechnung. In diesem Moment ist der Kauf geschlossen: Bis dahin sind weder Sie noch wir gebunden. Sie zahlen dann per Überweisung, und wir liefern.</li>
   </ol>
   <p>Solange der Kauf nicht geschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website: Wird eines davon inzwischen verkauft, sagen wir Ihnen Bescheid und können Ihnen ein neues Angebot für die anderen senden.</p>
@@ -38,7 +38,7 @@ I(B), as amended by Directive (EU) 2023/2673 (labels "Vertrag widerrufen" and "W
 
 <section id="retractation" class="mt-12 scroll-mt-28">
   <h2>Widerrufsrecht</h2>
-  <p>Es gilt für Käufe aus der Ferne, auf ein per E-Mail angenommenes Angebot, durch Verbraucher (Personen, die für private Zwecke kaufen). Sie können es ab dem Abschluss des Kaufs ausüben, ohne die Lieferung abzuwarten. Ein Kauf im Laden gibt kein Widerrufsrecht. Hier die Widerrufsbelehrung, wie sie in jedem Angebot steht.</p>
+  <p>Es gilt für Käufe aus der Ferne, auf ein per E-Mail angenommenes Angebot, durch Verbraucher (Personen, die für private Zwecke kaufen). Sie können es ab dem Abschluss des Kaufs ausüben, ohne die Lieferung abzuwarten. Ein Kauf im Laden gibt kein Widerrufsrecht. Hier die Widerrufsbelehrung, mit den Kontaktdaten des Ladens.</p>
   <blockquote>
     <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
     <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen haben bzw. hat (wenn Sie mehrere Objekte kaufen, die getrennt geliefert werden: die letzte Ware).</p>
@@ -47,10 +47,10 @@ I(B), as amended by Directive (EU) 2023/2673 (labels "Vertrag widerrufen" and "W
     <h4>Folgen des Widerrufs</h4>
     <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet. Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.</p>
     <p>Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.</p>
-    <p>Sie tragen die unmittelbaren Kosten der Rücksendung der Waren. Die Kosten werden auf höchstens etwa ... EUR geschätzt (der Betrag in Ihrem Angebot).</p>
+    <p>Sie tragen die unmittelbaren Kosten der Rücksendung der Waren. Die Kosten werden auf höchstens etwa den in Ihrem Angebot genannten Lieferpreis geschätzt.</p>
     <p>Sie müssen für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.</p>
   </blockquote>
-  <p>Unsere Möbel und großen Objekte können normalerweise nicht mit der Post zurückgesandt werden, und die Rücksendung kann teuer sein. Jedes Angebot nennt eine Schätzung des Höchstbetrags, meist ungefähr den Preis der Lieferung.</p>
+  <p>Unsere Möbel und großen Objekte können normalerweise nicht mit der Post zurückgesandt werden, und die Rücksendung kann teuer sein, ungefähr so teuer wie die Lieferung.</p>
   <p class="mt-6"><a href="/retractation/" class="no-underline inline-block border border-stone-800 text-stone-800 px-6 py-3 hover:bg-stone-800 hover:text-stone-50 transition-colors uppercase text-xs tracking-widest font-bold">{{ w.function_label }}</a></p>
 
   <h3 id="formulaire" class="scroll-mt-28">Muster-Widerrufsformular</h3>

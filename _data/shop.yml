@@ -47,22 +47,14 @@ temporary:
 # functions/api/devis.js reads the same list to check a request.
 delivery_countries: [BE, NL, DE, FR, LU]
 
-# The company behind the shop, for the legal notice, the quote emails (outils/devis.html) and the
-# withdrawal acknowledgements. Keep in step with mentions.html.
+# The company behind the shop, for the legal notice and the terms of sale (_includes/conditions/). The emails
+# carry the same lines (quote/core.js, COMPANY): keep them in step.
 company:
   legal_name: "HAMAPA SRL"
-  seat: "Avenue Prince Baudouin 19, 4802 Heusy"
+  seat: "Avenue Prince Baudouin 19, 4802 Verviers"
   number: "BE 1000.380.596"
   register: "RPM Liège, division Verviers"
   shop_name: "Atelier Sauvage"
   shop_address: "Chaussée de Theux 59, 4802 Verviers"
   email: "ateliersauvageheusy@gmail.com"
   phone: "+32 495 29 22 25"
-
-# Bank transfer details printed in quotes and in the EPC QR code (outils/devis.html). The holder must be
-# the account holder's exact name as the bank knows it: banks check it against the IBAN before a transfer
-# (Verification of Payee) and warn the payer when it differs. Empty until the shop gives them.
-payment:
-  holder: ""
-  iban: ""
-  bic: ""
