@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T11:23:13.579580+00:00",
+  "generated": "2026-12-18T14:20:59.244199+00:00",
   "sellable": [
     "10",
     "100",
@@ -171,6 +171,7 @@
     "377",
     "379",
     "38",
+    "381",
     "383",
     "384",
     "385",
@@ -187,12 +188,19 @@
     "401",
     "404",
     "405",
+    "406",
     "407",
     "409",
     "41",
     "412",
+    "416",
+    "417",
+    "418",
     "422",
+    "426",
+    "428",
     "429",
+    "430",
     "52",
     "53",
     "55a",
@@ -753,6 +761,18 @@
         "field": "description",
         "from": "Bout de canapé carré en acier chromé et verre fumé – Années 70 (Mid-Century) - 58 x 50 x 35 cm ",
         "to": "Bout de canapé carré en acier chromé et verre fumé – Années 70 (Mid-Century) - 58 x 50 x 35 cm"
+      },
+      {
+        "item": "416",
+        "field": "description",
+        "from": "Petit plat en céramique italienne Mid-Century (années 1950-1960), très probablement de la région de Montelupo Fiorentino/Toscane - 22 x 9 cm ",
+        "to": "Petit plat en céramique italienne Mid-Century (années 1950-1960), très probablement de la région de Montelupo Fiorentino/Toscane - 22 x 9 cm"
+      },
+      {
+        "item": "417",
+        "field": "description",
+        "from": "Petit vase en cristal lourd taillé, couleur prune - Très probablement Val-Saint-Lambert - Ht 15 cm Diam 12 cm ",
+        "to": "Petit vase en cristal lourd taillé, couleur prune - Très probablement Val-Saint-Lambert - Ht 15 cm Diam 12 cm"
       }
     ],
     "dropped": [],
