@@ -1,19 +1,12 @@
 {
   "status": "success",
   "total_lots": 320,
-  "new_lots": [
-    "381",
-    "406",
-    "416",
-    "417",
-    "418",
-    "426",
-    "428",
-    "430"
-  ],
+  "new_lots": [],
   "removed_lots": [],
-  "photos_downloaded": 24,
-  "photos_added_to_existing": [],
+  "photos_downloaded": 2,
+  "photos_added_to_existing": [
+    "416"
+  ],
   "orphaned_images_deleted": 0,
   "fields_cleaned": 90,
   "dropped_rows": [],
@@ -22,5 +15,5 @@
   "data_message": "90 champ(s) nettoyé(s) automatiquement.",
   "numbering_warnings": [],
   "numbering_message": "",
-  "timestamp": "2026-12-18T14:20:59.245078+00:00"
+  "timestamp": "2026-12-18T14:31:57.423453+00:00"
 }
