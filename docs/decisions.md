@@ -77,6 +77,9 @@ acting. Outcome of each one: `quote-request/README.md` in the HTDev client folde
 **Worth knowing.**
 - The privacy notice says what Meta receives. Meta's automatic advanced matching was off on 2026-12-18 (dataset settings,
   read through the connector): turning it on, or adding an event, means changing that text in four languages.
+- Meta's script also sends button clicks by itself (`SubscribedButtonClick`, with the button's text), seen on the live site
+  on 2026-12-18 with sending blocked; the notice says so. It sends nothing to a browser that calls itself headless: test the
+  Pixel in WebKit.
 - The company line of the automatic emails is in `quote/core.js` (`COMPANY`), not read from `_data/shop.yml`.
 - Until `devis` is merged, the live site keeps the old cookie behaviour and privacy notice.
 
