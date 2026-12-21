@@ -29,7 +29,7 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
 | - | Pickup option in the form | **None**: the request is about delivery |
 | - | "Réservé" status | **None**: items stay on sale for everyone until a sale is concluded; the shop sorts out who gets a piece |
 | - | Pricing delivery | **The shop does it**, case by case (sizes, weight, fragile pieces); no shipping toolbox |
-| - | Payment | **Bank transfer** on the invoice made in Falco (2026-12-18; before: a QR code of our own); other ways later |
+| - | Payment | **Bank transfer** on the invoice made in Falco (2026-12-18; before: a QR code of our own), within 7 days of the invoice; unpaid by then, the shop may cancel the sale and sell the piece again (Harold, 2026-12-21); other ways later |
 | - | The quote | **By email, written by the shop**, no quote tool; the legal texts travel as a PDF with the automatic copy (2026-12-18) |
 
 ---
@@ -246,7 +246,7 @@ email of `quote/reply.js`; four languages):
 2. Shop address (differs from the seat), phone, email.
 3. Each item: description (its page on the site has the photos), **each known defect listed** for the customer to accept.
 4. Total price with VAT, delivery cost, any other charge.
-5. Payment: by bank transfer, after the shop's confirmation (the bank details are on the invoice sent with it); delivery options (delivery, or pickup in the shop); delivery date or time limit; the shop carries the risk until the
+5. Payment: by bank transfer within 7 days, after the shop's confirmation (the bank details are on the invoice sent with it); delivery options (delivery, or pickup in the shop); delivery date or time limit; the shop carries the risk until the
    buyer has the item.
 6. Withdrawal: 14 days from the day after delivery or pickup, how to withdraw, the model form
    attached, who pays the return, the return cost or its maximum for furniture, the refund rules.

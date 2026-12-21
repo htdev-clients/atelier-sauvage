@@ -8,6 +8,17 @@ same traps.
 
 ---
 
+## 2026-12-21
+
+### Payment within 7 days of the invoice
+
+**Context.** The sale is concluded by the shop's confirmation with the invoice, and paid after it. Nothing said what happens
+if a customer never pays, while the piece is taken off sale for them.
+
+**Decision.** The conditions and the quote say: pay by bank transfer within 7 days; without payment by then, the shop may
+cancel the sale, telling the customer by email, and sell the piece again (Harold). The shop sets the same due date on
+its Falco invoices.
+
 ## 2026-12-18
 
 ### The quote tool is gone: the shop writes the price by email
