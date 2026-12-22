@@ -97,7 +97,7 @@ emails went out. If the shop's email fails, the visitor sees an error and no cop
 | `/demande/` | `demande.html`; texts in `_data/translations.yml` (`quote:`, `product:`, `nav.quote`, `catalogue.delivery_line`) |
 | The Function | `functions/api/devis.js` (Turnstile, KV, Resend) with the checks and emails in `quote/core.js`, unit tests `quote/core.test.mjs` (`node --test quote/*.test.mjs`) |
 | Pixel | `assets/js/cookie-consent.js` (`ViewContent` on item pages) and `quote.js` (`Lead` on a sent request), only after consent |
-| Settings | `_config.yml` `turnstile_site_key` (Cloudflare's always-pass test key until launch), `_data/shop.yml` `delivery_countries` |
+| Settings | `_config.yml` `turnstile_site_key` (the real widget's since 2026-12-22; scripted tests need Cloudflare's test keys, see its comment), `_data/shop.yml` `delivery_countries` |
 
 Names, prices and sold status in the emails come from `/catalogue.json` (read by the Function
 through `env.ASSETS`), never from the request.
@@ -126,9 +126,11 @@ would make the dashboard's bindings read-only):
   **Done 2026-12-22:** domain verified in `eu-west-1` (open and click tracking off), records on Cloudflare (the three
   above, DMARC `p=none`, and a fifth Resend now asks for: CNAME `rsend` to `send.forge.rmta.net`, Resend Forge, DNS only),
   sending key "Atelier Sauvage - Cloudflare Pages quote emails" in `RESEND_API_KEY` for Production and Preview, full-access
-  key deleted. Emails stay off until `QUOTE_FROM` and `QUOTE_TO` are set.
+  key deleted. `QUOTE_FROM` and `QUOTE_TO` set the same day (Preview: Harold's Gmail as the test inbox).
 - **Turnstile widget** on Harold's Cloudflare account, hostnames `ateliersauvageheusy.be` and
-  `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages.
+  `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages. **Done 2026-12-22**, Production and
+  Preview. End-to-end test on the preview the same day (test keys, then switched to the real ones): two requests (FR to
+  Belgium, DE to Germany) and a withdrawal, all six emails right; details in the HTDev job's README.
 
 **Checked on 2026-12-15, on the preview** `devis.atelier-sauvage.pages.dev`: pages in four languages, the
 Function bundled with `quote/core.js`, a request from the browser (NL, phone width) stored in KV (no
