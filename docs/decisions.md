@@ -94,6 +94,51 @@ acting. Outcome of each one: `quote-request/README.md` in the HTDev client folde
 - The company line of the automatic emails is in `quote/core.js` (`COMPANY`), not read from `_data/shop.yml`.
 - Until `devis` is merged, the live site keeps the old cookie behaviour and privacy notice.
 
+### Privacy notice and cookie choice brought up to date, ahead of the quote requests
+
+**Context.** A blind review of the `devis` branch found faults that the live site has too: the notice said data is
+"never passed on to third parties" while Cloudflare, Google and Meta receive some; refusing cookies after accepting them
+left the Pixel running until the next page and its cookies in place; the choice was never asked again.
+
+**Decision.** Same fixes as on `devis`, with the texts cut down to what the live site does today (no form, no Resend, no
+Turnstile). `assets/js/cookie-consent.js` is the same file as on `devis` (its `AS_PRODUCT` part does nothing here). The
+registered seat reads "4802 Verviers", as in the company register, and the register line (RPM) is added.
+
+**Worth knowing.** When `devis` is merged, its versions of `mentions.html` and of the `mentions:` texts win: they cover
+the forms too.
+
+Meta's script also sends button clicks by itself (`SubscribedButtonClick`, with the button's text), seen on the live site
+on 2026-12-18 with sending blocked; the notice says so. It sends nothing to a browser that calls itself headless: test the
+Pixel in WebKit.
+
+## 2026-12-17
+
+### Gemini may read the site: Google-Extended no longer blocked
+
+**Context.** A Google Business Profile email ("Prepare your website for AI
+search") prompted a second GEO check. Google's page on the token
+(developers.google.com/crawling/docs/google-extended, read 2026-12-17): it
+controls training *and* grounding in Google's generative AI products other than
+Search, so blocking it keeps Gemini from using the site to answer questions
+about the shop. Search, AI Overviews and AI Mode are not affected by it.
+
+**Decision (Harold).** robots.txt no longer blocks `Google-Extended`; being in
+Gemini's answers matters more to a local shop than staying out of training. The
+other training crawlers stay blocked.
+
+**Findings the same day (Cloudflare dashboard, not in this repo).**
+- The zone returns 403 to the `PerplexityBot` user agent (Perplexity's search
+  indexer), although robots.txt allows it; `Perplexity-User`, `OAI-SearchBot`,
+  `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, bingbot, Applebot and
+  DuckAssistBot get 200. The 2026-11-10 entry's "spoofed search-bot user agents
+  get 200" no longer holds for PerplexityBot.
+- Email Address Obfuscation was on (footer email shown as `[email protected]`
+  without JavaScript); turned off in the dashboard later the same day.
+- Structured data unchanged and valid: Store/ArtGallery on every page,
+  ExhibitionEvent per event on `/evenements/`, all required fields present.
+
+---
+
 ## 2026-12-15
 
 ### Legal pages, withdrawal function and the shop's quote tool
@@ -310,6 +355,9 @@ the 18h hours have ended.
 `until`). `index.hours_notice.text` may be a list, one paragraph per item. The
 Sundays and the closure are told by the notice only: the footer, the homepage
 hours and the Store JSON-LD keep the weekly hours (14h-17h from 20 December).
+
+**Changed 2026-12-18.** The shop opens on Thu 24 December after all, 14h-17h (its
+usual Thursday hours, so only the notice texts change); closed from 25 December.
 
 ---
 

@@ -1,17 +1,17 @@
 {
   "status": "success",
-  "total_lots": 309,
+  "total_lots": 320,
   "new_lots": [],
   "removed_lots": [],
   "photos_downloaded": 0,
   "photos_added_to_existing": [],
   "orphaned_images_deleted": 0,
-  "fields_cleaned": 88,
+  "fields_cleaned": 90,
   "dropped_rows": [],
   "not_sellable": [],
   "data_warnings": [],
-  "data_message": "88 champ(s) nettoyé(s) automatiquement.",
+  "data_message": "90 champ(s) nettoyé(s) automatiquement.",
   "numbering_warnings": [],
   "numbering_message": "",
-  "timestamp": "2026-12-09T08:51:22.380947+00:00"
+  "timestamp": "2026-12-21T13:00:44.708950+00:00"
 }

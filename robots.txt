@@ -5,10 +5,10 @@ Disallow: /cdn-cgi/
 # AI *search* and user-triggered fetchers (OAI-SearchBot, ChatGPT-User,
 # PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User) must stay
 # allowed, or AI assistants cannot open the site to answer questions about it.
+# Google-Extended is deliberately not blocked (2026-12-17): besides training,
+# it keeps Gemini from using the site to answer questions about the shop.
+# It has no effect on Google Search, AI Overviews or AI Mode.
 User-agent: GPTBot
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 User-agent: CCBot

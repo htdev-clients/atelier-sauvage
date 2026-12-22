@@ -32,9 +32,10 @@ hours:
 # deploy until `notice_until` (optional, defaults to `until`). Both end on their
 # own with the nightly rebuild.
 # Delete the block afterwards, or set new dates and notice texts.
-# 2026: one hour later until Sat 19 Dec, open Sundays 13 and 20 Dec, closed
-# 24 Dec to 6 Jan, back to the usual hours on Thu 7 Jan 2027. The Sundays and
-# the closure are told by the notice only; the footer keeps the weekly hours.
+# 2026: one hour later until Sat 19 Dec, open Sundays 13 and 20 Dec, open Thu
+# 24 Dec at the usual hours (14h-17h), closed 25 Dec to 6 Jan, back to the usual
+# hours on Thu 7 Jan 2027. The Sundays and the closure are told by the notice
+# only; the footer keeps the weekly hours.
 temporary:
   from: 2026-11-26
   until: 2026-12-19
