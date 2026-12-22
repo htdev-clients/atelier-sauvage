@@ -84,8 +84,10 @@ emails went out. If the shop's email fails, the visitor sees an error and no cop
 
 **The shop's steps:**
 1. Is the piece still there? Price the delivery.
-2. Click "Écrire le devis" in the request email: a new email to the customer opens, already written in their language.
-   Fill in the delivery price, the total and the known defects, send.
+2. Answer the request email with Gmail's Reply (it goes to the customer), in their language if possible: delivery
+   price and total (or another solution), delivery time, known defects; a customer in Germany is asked for the
+   one-year sentence. The request email lists these points. (Until 2026-12-22 a pre-written quote and an "Écrire le
+   devis" button did this; Harold dropped them: simpler for his mum to write herself.)
 3. The customer replies "yes". The shop checks the piece is still there, makes the invoice in Falco and confirms by
    email: that concludes the sale. The customer pays, then delivery.
 4. Statut `Vendu` in the Sheet, catalogue update as usual.
@@ -159,7 +161,7 @@ emails the visitor on a free plan; most keep data in the US).
 | `/retractation/`: the withdrawal function, labels of the law ("renoncer au contrat ici" / "confirmer la rétractation" and their NL, EN, DE versions) | `retractation.html`, `assets/js/withdrawal.js`, texts `withdrawal:` in `_data/translations.yml` |
 | Its Function: checks, Turnstile (no honeypot), KV `retractation:<id>` (kept 3 years), the acknowledgement with date and time to the customer first, then an email to the shop (Reply-To the customer) that says whether the acknowledgement went out; each tried twice. "ok" as soon as one of the three worked, and the page shows only what was really sent | `functions/api/retractation.js`, `quote/withdrawal.js`, shared request code `quote/net.js` |
 | The terms of sale as a PDF, attached to the visitor's copy of the request with the EU notice | `scripts/conditions_pdf.mjs` (from the built `/livraison-retours/`), `assets/legal/conditions-<lang>.pdf`, `scripts/conditions_pdf.json` and `quote/conditions-pdf.test.mjs` (the test fails when the PDFs are behind the page) |
-| The quote: the shop's request email opens a new email to the customer, already written in their language; three blanks (delivery price, total, known defects) | `quote/reply.js`, `shopEmail` in `quote/core.js` |
+| The quote: written by the shop as a reply to the request email, which lists what it must say (2026-12-22; before, a pre-written quote in the customer's language, `quote/reply.js`, removed) | `shopEmail` in `quote/core.js` |
 | Legal notice: RPM and court, a fuller privacy section (data, purposes and bases, recipients, transfers, retention, rights, the APD), Turnstile and `localStorage` in the cookie section | `mentions.html`, `mentions:` in `_data/translations.yml`, `_data/shop.yml` `company:` |
 | Footer links: "Livraison, retours et garantie", "Renoncer au contrat ici" | `_includes/footer.html` |
 
@@ -170,10 +172,10 @@ price given in the quote). Do not rephrase them.
 
 **The guarantee in practice (Harold's decision 4, changed on 2026-12-18):** 1 year on second-hand pieces, in the shop as
 well as at a distance. It only holds when the buyer was told clearly before buying, and the shop has to prove it
-(otherwise 2 years applies), so it is written in the terms, in every quote (`guarantee` in `quote/reply.js`) and, in the
+(otherwise 2 years applies), so it is written in the terms (sent as a PDF with every request's copy) and, in the
 shop, on a sign (`quote-request/affiche-garantie/garantie-1-an.pdf`) and on the receipt or invoice: "Garantie légale :
 1 an (objets d'occasion)". By country of the delivery address: France 2 years (French law has no shorter period for
-second-hand goods); Germany 1 year, accepted in a sentence of its own (BGB §476(2)). A known defect is not covered only if it is described specifically and the buyer accepts it
+second-hand goods); Germany 1 year, accepted in a sentence of its own (BGB §476(2)): the request email gives the shop that German sentence to ask for; without it, two years. A known defect is not covered only if it is described specifically and the buyer accepts it
 expressly and separately (ancien Code civil art. 1649ter §7, Dir. 2019/771 art. 7(5)): the quote has a line for
 them and asks for a separate acceptance line. In the shop, the same goes on the receipt or invoice with the
 buyer's initials. Normal wear for the piece's age is judged by what a buyer can reasonably expect.
@@ -249,8 +251,8 @@ checked by the shop or its adviser before launch.
     packaging back (our reading: no packaging is left with the customer); the customer collects in the shop.
   - The shop's request email says so when the address is in one of the two (`SHOP_PACKAGING` in `quote/core.js`).
 
-**Checklist A: what the customer must have in writing before saying yes** (the automatic copy's two PDFs, and the quote
-email of `quote/reply.js`; four languages):
+**Checklist A: what the customer must have in writing before saying yes** (the automatic copy's two PDFs, and the shop's own
+quote email, whose points the request email lists; four languages):
 1. Company: HAMAPA SRL, registered seat, enterprise number, "RPM" and the court (CSA art. 2:20).
 2. Shop address (differs from the seat), phone, email.
 3. Each item: description (its page on the site has the photos), **each known defect listed** for the customer to accept.
@@ -299,9 +301,9 @@ withdrawal-function rule may apply (section 4).
 
 1. **Build on the branch, previews only:** done (section 3), preview checked.
 2. **Legal texts and pages:** done (section 3a). Goes live together with phase 1.
-3. **The shop's kit:** done (section 3a): the quote written in the request email, the terms as a PDF.
+3. **The shop's kit:** done (section 3a): the terms as a PDF; the request email lists what the shop's answer must say.
 4. **Launch** (later, Harold, 2026-12-15): the shop's Resend account (client guide) and domain records,
-   the Turnstile widget, Pages settings; then the checks: the "Écrire le devis" button in the shop's Gmail, the
+   the Turnstile widget, Pages settings; then the checks: the
    pages on an iPhone, a real request and a withdrawal end to end on the preview with a test inbox,
    the shop's read of the legal texts (or a blind review); the shop poster printed; then merge to `main`,
    which is a live deploy (Harold's yes).

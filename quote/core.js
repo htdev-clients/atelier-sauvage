@@ -1,11 +1,10 @@
 // The quote request's logic, without network or storage: checking a request against the build's
-// /catalogue.json, and the two emails (to the shop in French, to the visitor in their language). The quote the shop then
-// sends is written in quote/reply.js.
+// /catalogue.json, and the two emails (to the shop in French, to the visitor in their language). The shop writes its quote
+// itself, answering the request email (Harold, 2026-12-22; before, a pre-written quote and an "Écrire le devis" button).
 // Used by functions/api/devis.js; tested by quote/core.test.mjs (`node --test quote/`).
 //
 // Client-facing texts: no em-dash (HTDev rule).
 
-import { mailtoLink, quoteReply } from "./reply.js";
 
 export const SITE = "https://ateliersauvageheusy.be";
 export const LANGS = ["fr", "en", "nl", "de"];
@@ -113,27 +112,28 @@ const COUNTRIES = {
 
 const LANGUAGE_NAMES_FR = { fr: "français", en: "anglais", nl: "néerlandais", de: "allemand" };
 
-/** The quote to send back, already written in the visitor's language (quote/reply.js). */
-export const replyFor = (record) =>
-  quoteReply(record, {
-    place: placeOf(record),
-    link: `${SITE}${record.lang === "fr" ? "" : `/${record.lang}`}/livraison-retours/`,
-    signature: [...SIGNATURE.slice(0, 2), PHONE, COMPANY],
-  });
-
 const placeOf = (r) => `${r.street}, ${r.postcode} ${r.town}, ${(COUNTRIES[r.lang] || COUNTRIES.fr)[r.country] || r.country}`;
 
-// What happens after the visitor's request, for the shop. Falco is the shop's invoicing program.
-const SHOP_BUTTON = "Le bouton ouvre un e-mail au client, déjà écrit dans sa langue.";
-const SHOP_BLANKS =
-  "À compléter à la place des « ... » : le prix de la livraison, le total, et les défauts connus (sans défaut connu, effacer les deux lignes qui en parlent). Si la livraison n'est pas possible, effacer le texte et proposer une autre solution.";
+// What the shop's answer must say: what the terms of sale promise the customer a quote holds (_includes/conditions/,
+// "vous recevez un devis : le prix des objets et de la livraison, le délai, et les défauts connus"). Falco is the shop's
+// invoicing program.
+const SHOP_REPLY_INTRO = "Clique sur Répondre : ta réponse part chez le client. Écris-lui, si possible dans sa langue :";
+const SHOP_REPLY = [
+  "le prix de la livraison et le total, ou une autre solution si la livraison n'est pas possible ;",
+  "le délai de livraison (sans délai écrit, c'est au plus tard 30 jours après la vente) ;",
+  "les défauts connus de chaque objet, s'il y en a.",
+];
+// A customer in Germany gets one year on a second-hand piece only if they agree to it on its own line before buying
+// (German civil code, section 476(2)); without it, two years (docs/quote-request-brief.md, section 3a).
+const SHOP_REPLY_DE =
+  "Client en Allemagne : demande-lui d'écrire aussi, sur une ligne à part : « Ich bin damit einverstanden, dass die gesetzliche Gewährleistung ein Jahr beträgt. » Sans cette phrase, sa garantie est de deux ans.";
 // Parcels to these countries: packaging rules the shop has to meet first (docs/quote-request-brief.md, section 5).
 const SHOP_PACKAGING = {
   DE: "Livraison en Allemagne : avant d'y envoyer un colis, la loi allemande demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
   FR: "Livraison en France : avant d'y envoyer un colis, la loi française demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : passer par Selency ou Whoppah, livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
 };
 const SHOP_STEPS = [
-  "Quand le client accepte, vérifier que les objets sont encore là.",
+  "Quand le client accepte (et, si tu as signalé des défauts, qu'il les accepte sur une ligne à part), vérifier que les objets sont encore là.",
   "Faire la facture dans Falco et l'envoyer au client par e-mail, en écrivant que la vente est confirmée. Mettre les objets en « Vendu » dans le tableau du catalogue.",
   "Livrer une fois le virement reçu.",
 ];
@@ -141,7 +141,6 @@ const SHOP_STEPS = [
 /** The shop's email, in French. Reply-To is the visitor: answering it writes to them. */
 export function shopEmail(record) {
   const r = record;
-  const reply = replyFor(r);
   const packaging = SHOP_PACKAGING[r.country] || "";
   const country = COUNTRIES.fr[r.country] || r.country;
   const where = `${r.street}, ${r.postcode} ${r.town} (${country})`;
@@ -177,15 +176,13 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
 <p style="margin:20px 0 4px;font-weight:bold">Objets (${r.items.length})</p>
 <table style="border-collapse:collapse;${FONT}">${itemRows}</table>
 <p style="margin:8px 0 0">Total des objets : <b>${total} €</b> (sans la livraison)</p>
-<p style="margin:20px 0 0"><a href="${esc(mailtoLink(r.email, reply))}" style="display:inline-block;padding:10px 18px;background:#292524;color:#fafaf9;text-decoration:none;font-weight:bold">Écrire le devis</a></p>
-<p style="margin:8px 0 0">${esc(SHOP_BUTTON)}</p>
-<p style="margin:8px 0 0">${esc(SHOP_BLANKS)}</p>
-${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
+<p style="margin:20px 0 4px;font-weight:bold">Ta réponse</p>
+<p style="margin:0 0 4px">${esc(SHOP_REPLY_INTRO)}</p>
+<ul style="margin:0;padding-left:20px">${SHOP_REPLY.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ul>
+${r.country === "DE" ? `<p style="margin:8px 0 0">${esc(SHOP_REPLY_DE)}</p>
+` : ""}${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
 ` : ""}<p style="margin:20px 0 4px;font-weight:bold">Et ensuite</p>
 <ol style="margin:0;padding-left:20px">${SHOP_STEPS.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ol>
-<p style="margin:20px 0 4px;font-weight:bold">Le texte du devis, à copier si le bouton n'ouvre rien</p>
-<p style="margin:0 0 8px;color:#78716c">Objet : ${esc(reply.subject)}</p>
-<div style="margin:0;padding:12px 14px;border:1px solid #d6d3d1;white-space:pre-wrap">${esc(reply.body)}</div>
 <p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit aussi directement à ${esc(r.name)} (${esc(r.email)}).${r.id ? ` Référence : ${esc(r.id)}` : ""}</p>
 </div>`;
 
@@ -204,15 +201,14 @@ ${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
     "",
     `Total des objets : ${total} € (sans la livraison)`,
     "",
+    "Ta réponse :",
+    SHOP_REPLY_INTRO,
+    ...SHOP_REPLY.map((s) => `- ${s}`),
+    ...(r.country === "DE" ? [SHOP_REPLY_DE] : []),
+    "",
     ...(packaging ? [packaging, ""] : []),
     "Et ensuite :",
     ...SHOP_STEPS.map((s, n) => `${n + 1}. ${s}`),
-    "",
-    `Le texte du devis, à envoyer à ${r.email}. ${SHOP_BLANKS}`,
-    "",
-    `Objet : ${reply.subject}`,
-    "",
-    reply.body,
     "",
     `Répondre à cet e-mail écrit aussi directement à ${r.name} (${r.email}).${r.id ? ` Référence : ${r.id}` : ""}`,
   ].join("\n");
@@ -274,7 +270,6 @@ const VISITOR = {
 // The emails the website sends end with the shop and, as company law asks (CSA art. 2:20), the company behind it.
 // Keep the company line in step with _data/shop.yml (company).
 export const SIGNATURE = ["Atelier Sauvage", "Chaussée de Theux 59, 4802 Verviers", "ateliersauvageheusy.be"];
-const PHONE = "+32 495 29 22 25";
 export const COMPANY = "HAMAPA SRL · Avenue Prince Baudouin 19, 4802 Verviers · BE 1000.380.596 · RPM Liège, division Verviers";
 export const companyHtml = `<p style="margin:20px 0 0;color:#78716c;font-size:13px">${esc(COMPANY)}</p>`;
 

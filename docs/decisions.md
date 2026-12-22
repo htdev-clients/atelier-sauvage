@@ -8,6 +8,19 @@ same traps.
 
 ---
 
+## 2026-12-22
+- **No pre-written quote any more** (Harold). The request email to the shop held an "Écrire le devis" button (a
+  `mailto:` link of 2,000 to 2,500 characters) and the quote text in the customer's language (`quote/reply.js`).
+  Harold: simpler for his mum to write each answer herself. The email now lists what the answer must say, the
+  points the terms of sale promise a quote holds (delivery price and total, time, known defects), plus, for an
+  address in Germany, the German sentence that accepts the one-year guarantee (without it, two years: BGB §476(2)).
+  The company details (CSA 2:20) the pre-written quote carried now belong in the shop's Gmail signature.
+- **First and last name in two fields** on `/demande/`, so the shop knows which is the surname for the invoice.
+- **"Voir l'objet" button** on catalogue cards, above "Demander un devis", stacked: side by side the texts wrap.
+- **No address autocomplete** (Harold asked about Google's; decided against): it needs a Google Cloud billing account,
+  sends each keystroke and the visitor's IP to Google (privacy notice to change), and does not prove a delivery
+  address. A wrong address gets sorted out by email.
+
 ## 2026-12-21
 
 ### Payment within 7 days of the invoice
