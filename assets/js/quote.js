@@ -214,7 +214,8 @@
       var payload = {
         lang: cfg.lang,
         items: list.map(function (i) { return i.number; }),
-        name: field("name"),
+        first_name: field("first_name"),
+        last_name: field("last_name"),
         email: field("email"),
         country: field("country"),
         street: field("street"),
@@ -224,7 +225,7 @@
         website: field("website"),
         token: field("cf-turnstile-response")
       };
-      if (!payload.name || !payload.email || !payload.country || !payload.street || !payload.postcode || !payload.town) {
+      if (!payload.first_name || !payload.last_name || !payload.email || !payload.country || !payload.street || !payload.postcode || !payload.town) {
         error(texts.error_missing);
         return;
       }

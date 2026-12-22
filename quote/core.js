@@ -12,7 +12,7 @@ export const LANGS = ["fr", "en", "nl", "de"];
 export const MAX_ITEMS = 20; // same limit in assets/js/quote.js
 export const SAFE_NUMBER = /^[0-9A-Za-z]{1,20}$/; // same rule in _plugins/catalog_generator.rb
 
-const LIMITS = { name: 100, email: 200, street: 150, postcode: 12, town: 100, message: 3000 };
+const LIMITS = { first_name: 80, last_name: 80, email: 200, street: 150, postcode: 12, town: 100, message: 3000 };
 
 // One line, no control characters (names and towns end up in email subjects and headers).
 export const line = (value, max) =>
@@ -57,8 +57,14 @@ export function checkRequest(body, catalogue) {
     if (!numbers.includes(raw.trim())) numbers.push(raw.trim());
   }
 
+  // First and last name come in two fields (Belgians often write the surname first: the shop needs to
+  // know which is which for the invoice); `name` is the two together, for greetings and subjects.
+  const first_name = line(body.first_name, LIMITS.first_name);
+  const last_name = line(body.last_name, LIMITS.last_name);
   const fields = {
-    name: line(body.name, LIMITS.name),
+    first_name,
+    last_name,
+    name: `${first_name} ${last_name}`.trim(),
     email: line(body.email, LIMITS.email),
     country: line(body.country, 2).toUpperCase(),
     street: line(body.street, LIMITS.street),
@@ -67,7 +73,7 @@ export function checkRequest(body, catalogue) {
     message: text(body.message, LIMITS.message),
   };
   const countries = Array.isArray(catalogue?.countries) ? catalogue.countries : [];
-  if (!fields.name || !fields.email || !fields.street || !fields.postcode || !fields.town || !countries.includes(fields.country)) {
+  if (!fields.first_name || !fields.last_name || !fields.email || !fields.street || !fields.postcode || !fields.town || !countries.includes(fields.country)) {
     return { error: "missing", status: 400 };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return { error: "email", status: 400 };
@@ -145,7 +151,8 @@ export function shopEmail(record) {
   const language = LANGUAGE_NAMES_FR[r.lang] || r.lang;
 
   const rows = [
-    ["Nom", esc(r.name)],
+    ["Prénom", esc(r.first_name)],
+    ["Nom", esc(r.last_name)],
     ["E-mail", `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`],
     ["Livraison vers", esc(where)],
     ["Langue", r.lang === "fr" ? "français" : `${language} (si possible, répondre en ${language})`],
@@ -185,7 +192,8 @@ ${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
   const textBody = [
     "Nouvelle demande de devis reçue sur le site.",
     "",
-    `Nom : ${r.name}`,
+    `Prénom : ${r.first_name}`,
+    `Nom : ${r.last_name}`,
     `E-mail : ${r.email}`,
     `Livraison vers : ${where}`,
     `Langue : ${language}`,

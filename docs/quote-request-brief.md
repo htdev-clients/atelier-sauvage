@@ -41,7 +41,9 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
   photos (they open in the lightbox as one gallery, sizes written at build time), category, number,
   description, price with "TVA comprise", the button, and a line on delivery. Sold items keep their
   page with "Vendu" and a link back to the catalogue. Product JSON-LD with an offer when there is a
-  price. The card's description links to the page.
+  price. The card's description links to the page, and so does a "Voir l'objet" / "View item" / "Bekijk het object" /
+  "Objekt ansehen" button above "Demander un devis" on available items (Harold, 2026-12-22: the link alone was not clear
+  enough). One above the other, not side by side: on cards 164 to 294 px wide their texts would wrap.
 - **A button on every available item** of the catalogue grid, the homepage's latest four and the item
   page: "Demander un devis" / "Request a quote" / "Offerte aanvragen" / "Angebot anfragen"
   (`_includes/quote-button.html`). One click puts the item in "Ma demande" (a list kept in the
@@ -51,7 +53,8 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
 - **One line above the catalogue grid**: prices include VAT, delivery on quote to the five countries.
 - **`/demande/`** (`demande.html`, `noindex`): the list (photo, description, number, price, remove),
   "+ add other items", and the form:
-  1. Name *
+  1. First name * and last name *, side by side (Harold, 2026-12-22; before: one "Nom et prénom" field). The shop email
+     shows them on two lines, "Prénom" and "Nom", so the invoice gets the surname right; greetings use both.
   2. Email *
   3. Delivery country * (the five countries, from `_data/shop.yml` `delivery_countries`)
   4. Postcode * and town *. Street and number * since 2026-12-18 (Harold: the full address is more convenient, and the shop needs it to judge the delivery).
@@ -69,8 +72,8 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
 ## 2. What the shop receives and does
 
 **The email** to the shop (`QUOTE_TO`), in French, Reply-To = the visitor, so Gmail's Reply answers
-them. Subject like `Demande de devis : n° 12, 24b · 6211 AB Maastricht (Pays-Bas)`. Body: name,
-email, delivery place, the visitor's language ("si possible, répondre en ..."), message, each item
+them. Subject like `Demande de devis : n° 12, 24b · 6211 AB Maastricht (Pays-Bas)`. Body: first name,
+last name, email, delivery place, the visitor's language ("si possible, répondre en ..."), message, each item
 with photo, number, description, price and link, the items' total "(sans la livraison)", a reference.
 
 The visitor's copy comes from the same sender with Reply-To = the shop: a reply to it reaches the shop.

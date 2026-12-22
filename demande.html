@@ -51,10 +51,19 @@ sitemap: false
           <h2 id="quote-form-heading" class="text-xs uppercase tracking-widest font-bold text-stone-500">{{ q.form_heading }}</h2>
 
           <form data-quote-form novalidate class="mt-4 space-y-5 text-sm text-stone-800">
-            <div>
-              <label for="quote-name" class="block font-medium">{{ q.name }} *</label>
-              <input id="quote-name" name="name" type="text" required maxlength="100" autocomplete="name"
-                     class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+            {% comment %}First and last name apart: the shop needs to know which is the surname for the invoice
+            (quote/core.js joins them for greetings).{% endcomment %}
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="quote-first-name" class="block font-medium">{{ q.first_name }} *</label>
+                <input id="quote-first-name" name="first_name" type="text" required maxlength="80" autocomplete="given-name"
+                       class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+              </div>
+              <div>
+                <label for="quote-last-name" class="block font-medium">{{ q.last_name }} *</label>
+                <input id="quote-last-name" name="last_name" type="text" required maxlength="80" autocomplete="family-name"
+                       class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+              </div>
             </div>
 
             <div>

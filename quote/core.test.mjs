@@ -16,7 +16,8 @@ const catalogue = {
 const good = {
   lang: "nl",
   items: ["12", "24b", "12"],
-  name: "  Anna\r\nJanssens ",
+  first_name: "  Anna\r\n",
+  last_name: " Janssens ",
   email: "anna@example.be",
   country: "nl",
   street: "Vrijthof 12",
@@ -30,12 +31,23 @@ test("a good request gives a clean record, names and prices from the catalogue",
   const out = checkRequest({ ...good, items: ["12", "24b", "12"] }, catalogue);
   assert.ok(out.record);
   assert.equal(out.record.lang, "nl");
+  assert.equal(out.record.first_name, "Anna");
+  assert.equal(out.record.last_name, "Janssens");
   assert.equal(out.record.name, "Anna Janssens");
   assert.equal(out.record.country, "NL");
   assert.equal(out.record.message, "3e verdieping\ngeen lift");
   assert.deepEqual(out.record.items.map((i) => i.number), ["12", "24b"]);
   assert.equal(out.record.items[0].prix, "350");
   assert.equal(out.record.items[0].description, "Commode en chêne <b>");
+});
+
+test("the shop's email says which is the first name and which the last name", () => {
+  const { record } = checkRequest(good, catalogue);
+  const mail = shopEmail(record);
+  assert.match(mail.text, /Prénom : Anna\nNom : Janssens\n/);
+  assert.match(mail.html, />Prénom<\/td><td[^>]*>Anna<\/td>/);
+  assert.match(mail.html, />Nom<\/td><td[^>]*>Janssens<\/td>/);
+  assert.match(replyFor(record).body, /^Hallo Anna Janssens,/);
 });
 
 test("the honeypot is answered as spam", () => {
@@ -50,7 +62,9 @@ test("sold or unknown items are refused with their numbers", () => {
 });
 
 test("missing fields, a bad email, a country outside the list, a bad item number", () => {
-  assert.equal(checkRequest({ ...good, name: " " }, catalogue).error, "missing");
+  assert.equal(checkRequest({ ...good, first_name: " " }, catalogue).error, "missing");
+  assert.equal(checkRequest({ ...good, last_name: "" }, catalogue).error, "missing");
+  assert.equal(checkRequest({ ...good, first_name: undefined, last_name: undefined, name: "Anna Janssens" }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, town: "" }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, street: " " }, catalogue).error, "missing");
   assert.equal(checkRequest({ ...good, country: "ES" }, catalogue).error, "missing");
@@ -168,7 +182,7 @@ test("a piece without a price leaves the totals to fill in", () => {
 });
 
 test("the shop's email opens the quote in one click: a mailto: link to the visitor, the same text to copy", () => {
-  const { record } = checkRequest({ ...good, name: 'Zoë "Z" & <b>Co</b>', email: "zoe+a@example.be" }, catalogue);
+  const { record } = checkRequest({ ...good, last_name: 'Zoë "Z" & <b>Co</b>', email: "zoe+a@example.be" }, catalogue);
   const mail = shopEmail(record);
   const href = mail.html.match(/href="(mailto:[^"]+\?subject=[^"]+)"/)[1].replace(/&amp;/g, "&");
   assert.ok(href.startsWith("mailto:zoe%2Ba@example.be?subject="));
