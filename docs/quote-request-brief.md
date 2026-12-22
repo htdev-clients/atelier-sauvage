@@ -123,6 +123,10 @@ would make the dashboard's bindings read-only):
   domain (region `eu-west-1`), reads the DNS records, verifies, and creates the domain-restricted
   sending key that goes into the Pages secret. The full-access key is then deleted. Client guide:
   `business/client-guides/resend-compte-et-cle/` (HTDev folder).
+  **Done 2026-12-22:** domain verified in `eu-west-1` (open and click tracking off), records on Cloudflare (the three
+  above, DMARC `p=none`, and a fifth Resend now asks for: CNAME `rsend` to `send.forge.rmta.net`, Resend Forge, DNS only),
+  sending key "Atelier Sauvage - Cloudflare Pages quote emails" in `RESEND_API_KEY` for Production and Preview, full-access
+  key deleted. Emails stay off until `QUOTE_FROM` and `QUOTE_TO` are set.
 - **Turnstile widget** on Harold's Cloudflare account, hostnames `ateliersauvageheusy.be` and
   `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages.
 
