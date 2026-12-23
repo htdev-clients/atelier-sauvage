@@ -121,7 +121,8 @@ const SHOP_REPLY_INTRO = "Clique sur Répondre : ta réponse part chez le client
 const SHOP_REPLY = [
   "le prix de la livraison et le total, ou une autre solution si la livraison n'est pas possible ;",
   "le délai de livraison (sans délai écrit, c'est au plus tard 30 jours après la vente) ;",
-  "les défauts connus de chaque objet, s'il y en a.",
+  "les défauts connus de chaque objet, s'il y en a ;",
+  "comment accepter : avec une des phrases de l'e-mail de confirmation qu'il a reçu (elles disent qu'il s'engage à payer le total ; la loi le demande).",
 ];
 // Parcels to these countries: packaging rules the shop has to meet first (docs/quote-request-brief.md, section 5).
 const SHOP_PACKAGING = {
@@ -129,7 +130,7 @@ const SHOP_PACKAGING = {
   FR: "Livraison en France : avant d'y envoyer un colis, la loi française demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
 };
 const SHOP_STEPS = [
-  "Quand le client accepte (et, si tu as signalé des défauts, qu'il les accepte sur une ligne à part), vérifier que les objets sont encore là.",
+  "Quand le client accepte en écrivant qu'il s'engage à payer le total (et, si tu as signalé des défauts, qu'il les accepte sur une ligne à part), vérifier que les objets sont encore là.",
   "Faire la facture dans Falco et l'envoyer au client par e-mail, en écrivant que la vente est confirmée. Mettre les objets en « Vendu » dans le tableau du catalogue.",
   "Livrer une fois le virement reçu.",
 ];
@@ -220,6 +221,9 @@ const VISITOR = {
     next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables (plus tard pendant nos fermetures), avec un prix ou pour chercher une solution ensemble.",
     onSale: "Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site.",
     reply: "Une question, une précision ? Répondez simplement à cet e-mail.",
+    accept: "Si notre réponse vous convient, acceptez-la en y répondant par l'une de ces phrases :",
+    acceptLines: ["« J'accepte ce devis avec la livraison et je m'engage à payer le total indiqué. »", "« J'accepte ce devis, je viens chercher mon achat au magasin et je m'engage à payer le total indiqué. »"],
+    acceptDefects: "Et si nous vous signalons des défauts, ajoutez sur une ligne à part : « J'accepte les défauts connus décrits dans ce devis. »",
     bye: "À bientôt,",
   },
   en: {
@@ -231,6 +235,9 @@ const VISITOR = {
     next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days (later when we are closed), with a price or to look for a solution together.",
     onSale: "Until the sale is agreed, the pieces stay on sale, in the shop and on the site.",
     reply: "A question, or something to add? Just reply to this email.",
+    accept: "If our reply suits you, accept it by answering with one of these sentences:",
+    acceptLines: ["\"I accept this quote with delivery and agree to pay the total shown.\"", "\"I accept this quote, I will collect my purchase from the shop and agree to pay the total shown.\""],
+    acceptDefects: "And if we point out any defects, add on a separate line: \"I accept the known defects described in this quote.\"",
     bye: "Best wishes,",
   },
   nl: {
@@ -242,6 +249,9 @@ const VISITOR = {
     next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen (later tijdens onze sluitingsperiodes), met een prijs of om samen een oplossing te zoeken.",
     onSale: "Zolang de verkoop niet rond is, blijven de objecten te koop, in de winkel en op de site.",
     reply: "Een vraag, of wil je iets toevoegen? Antwoord gewoon op deze e-mail.",
+    accept: "Past ons antwoord je, aanvaard het dan door te antwoorden met een van deze zinnen:",
+    acceptLines: ["‘Ik ga akkoord met deze offerte met levering en verbind me ertoe het vermelde totaal te betalen.’", "‘Ik ga akkoord met deze offerte, haal mijn aankoop in de winkel op en verbind me ertoe het vermelde totaal te betalen.’"],
+    acceptDefects: "En als we gebreken vermelden, voeg dan op een aparte regel toe: ‘Ik aanvaard de bekende gebreken die in deze offerte staan.’",
     bye: "Tot binnenkort,",
   },
   de: {
@@ -253,6 +263,9 @@ const VISITOR = {
     next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen (während unserer Schließzeiten später), mit einem Preis oder um gemeinsam nach einer Lösung zu suchen.",
     onSale: "Solange der Kauf nicht abgeschlossen ist, stehen die Objekte weiterhin zum Verkauf, im Laden wie auf der Website.",
     reply: "Eine Frage oder eine Ergänzung? Antworten Sie einfach auf diese E-Mail.",
+    accept: "Wenn Ihnen unsere Antwort zusagt, nehmen Sie sie an, indem Sie mit einem dieser Sätze antworten:",
+    acceptLines: ["„Ich nehme dieses Angebot mit Lieferung an und verpflichte mich, den angegebenen Gesamtbetrag zu zahlen.“", "„Ich nehme dieses Angebot an, hole meinen Einkauf im Laden ab und verpflichte mich, den angegebenen Gesamtbetrag zu zahlen.“"],
+    acceptDefects: "Und wenn wir Mängel nennen, fügen Sie in einer eigenen Zeile hinzu: „Ich akzeptiere die in diesem Angebot beschriebenen bekannten Mängel.“",
     bye: "Bis bald,",
   },
 };
@@ -324,6 +337,9 @@ export function visitorEmail(record) {
 <p>${esc(t.delivery)} ${esc(where)}</p>
 <p>${esc(t.next)}</p>
 <p>${esc(t.onSale)}</p>
+<p style="margin-bottom:4px">${esc(t.accept)}</p>
+<ul style="padding-left:20px;margin:0 0 8px">${t.acceptLines.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ul>
+<p>${esc(t.acceptDefects)}</p>
 <p>${esc(t.reply)}</p>
 <p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>").replace("ateliersauvageheusy.be", `<a href="${SITE}${r.lang === "fr" ? "" : `/${r.lang}`}/" style="color:#292524">ateliersauvageheusy.be</a>`)}</p>
 ${companyHtml}
@@ -339,6 +355,10 @@ ${companyHtml}
     "",
     t.next,
     t.onSale,
+    "",
+    t.accept,
+    ...t.acceptLines.map((s) => `- ${s}`),
+    t.acceptDefects,
     "",
     t.reply,
     "",

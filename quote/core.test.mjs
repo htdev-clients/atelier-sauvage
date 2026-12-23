@@ -117,6 +117,25 @@ test("the visitor's email: the company, no line about the attachments, and the t
   }
 });
 
+test("the visitor's copy says how to accept: the sentences that commit to pay (CDE VI.46 §2), and defects apart", () => {
+  const want = {
+    fr: ["je m'engage à payer le total indiqué", "je viens chercher mon achat au magasin", "sur une ligne à part"],
+    en: ["agree to pay the total shown", "collect my purchase from the shop", "on a separate line"],
+    nl: ["verbind me ertoe het vermelde totaal te betalen", "haal mijn aankoop in de winkel op", "op een aparte regel"],
+    de: ["verpflichte mich, den angegebenen Gesamtbetrag zu zahlen", "hole meinen Einkauf im Laden ab", "in einer eigenen Zeile"],
+  };
+  for (const lang of ["fr", "en", "nl", "de"]) {
+    const mail = visitorEmail(checkRequest({ ...good, lang }, catalogue).record);
+    for (const part of want[lang]) {
+      const html = part.replace(/'/g, "&#39;");
+      assert.ok(mail.text.includes(part) && (mail.html.includes(part) || mail.html.includes(html)), `${lang}: ${part}`);
+    }
+    assert.doesNotMatch(mail.html + mail.text, /—|undefined/, lang);
+  }
+  const shop = shopEmail(checkRequest(good, catalogue).record);
+  assert.ok(shop.text.includes("comment accepter") && shop.text.includes("s'engage à payer le total"));
+});
+
 test("the live site is told apart from previews", () => {
   for (const host of ["ateliersauvageheusy.be", "www.ateliersauvageheusy.be", "atelier-sauvage.pages.dev"]) {
     assert.equal(isProduction(host), true, host);
