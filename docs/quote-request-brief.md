@@ -88,7 +88,8 @@ emails went out. If the shop's email fails, the visitor sees an error and no cop
 2. Answer the request email with Gmail's Reply (it goes to the customer), in their language if possible: delivery
    price and total (or another solution), delivery time, known defects. The request email lists these points. (Until 2026-12-22 a pre-written quote and an "Écrire le
    devis" button did this; Harold dropped them: simpler for his mum to write herself.)
-3. The customer replies "yes". The shop checks the piece is still there, makes the invoice in Falco and confirms by
+3. The customer replies "yes" with one of the sentences of their automatic copy (accepting the quote and committing to
+   pay the total, VI.46 §2; known defects accepted on a line of their own). The shop checks the piece is still there, makes the invoice in Falco and confirms by
    email: that concludes the sale. The customer pays, then delivery.
 4. Statut `Vendu` in the Sheet, catalogue update as usual.
 

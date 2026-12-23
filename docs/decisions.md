@@ -9,6 +9,11 @@ same traps.
 ---
 
 ## 2026-12-23
+- **How to accept, back in place.** Removing the pre-written quote (2026-12-22, `b1677d7`) also removed the two
+  sentences that accept the quote and commit to pay the total (CDE VI.46 §2; blind review finding 7), and the separate
+  line for known defects. Found while rereading the terms. They are now in the customer's automatic copy, in their
+  language (no German or Dutch for the shop to write); the terms say where they are, and the shop's email lists "how
+  to accept" among the points of its answer.
 - **Withdrawal page** (Harold, after his test): the link reads "Renoncer à un achat" instead of "Renoncer au contrat
   ici" (readers did not know which contract; CDE VI.61/2 allows "une formule analogue dénuée d'ambiguïté"), in the
   footer's own style, still first (it was larger, lighter and underlined after the blind review's finding 16: the law
