@@ -16,8 +16,9 @@ same traps.
   and the shop's sign says so too.
 - **Card buttons:** "Demander un devis" filled dark, "Voir l'objet" its outline (Harold: the two looked too alike).
 - **The visitor's copy:** "Pour compléter votre demande" read as if the request were unfinished; now "Une question,
-  une précision ? Répondez simplement à cet e-mail." The attachments line is shorter but stays: it tells the customer
-  the two PDFs are the terms and the EU notice, which the shop must give before the sale.
+  une précision ? Répondez simplement à cet e-mail." The line that named the two attached PDFs is gone (Harold): the
+  law asks for the terms on a durable medium before the sale, not for a sentence about them; the PDFs' own names (e.g.
+  "Conditions de vente.pdf", "Garantie légale.pdf") say what they are.
 
 ## 2026-12-22
 - **No pre-written quote any more** (Harold). The request email to the shop held an "Écrire le devis" button (a

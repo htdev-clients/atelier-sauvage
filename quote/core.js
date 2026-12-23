@@ -220,7 +220,6 @@ const VISITOR = {
     next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables (plus tard pendant nos fermetures), avec un prix ou pour chercher une solution ensemble.",
     onSale: "Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site.",
     reply: "Une question, une précision ? Répondez simplement à cet e-mail.",
-    attached: "Vous trouverez en pièces jointes nos conditions de vente et la notice européenne sur la garantie légale.",
     bye: "À bientôt,",
   },
   en: {
@@ -232,7 +231,6 @@ const VISITOR = {
     next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days (later when we are closed), with a price or to look for a solution together.",
     onSale: "Until the sale is agreed, the pieces stay on sale, in the shop and on the site.",
     reply: "A question, or something to add? Just reply to this email.",
-    attached: "Attached are our terms of sale and the European notice on the legal guarantee.",
     bye: "Best wishes,",
   },
   nl: {
@@ -244,7 +242,6 @@ const VISITOR = {
     next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen (later tijdens onze sluitingsperiodes), met een prijs of om samen een oplossing te zoeken.",
     onSale: "Zolang de verkoop niet rond is, blijven de objecten te koop, in de winkel en op de site.",
     reply: "Een vraag, of wil je iets toevoegen? Antwoord gewoon op deze e-mail.",
-    attached: "In bijlage vind je onze verkoopvoorwaarden en de Europese kennisgeving over de wettelijke garantie.",
     bye: "Tot binnenkort,",
   },
   de: {
@@ -256,7 +253,6 @@ const VISITOR = {
     next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen (später, wenn wir geschlossen haben), mit einem Preis oder um gemeinsam eine Lösung zu finden.",
     onSale: "Solange der Kauf nicht abgeschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website.",
     reply: "Eine Frage oder eine Ergänzung? Antworten Sie einfach auf diese E-Mail.",
-    attached: "Im Anhang finden Sie unsere Verkaufsbedingungen und die europäische Mitteilung über die gesetzliche Gewährleistung.",
     bye: "Bis bald,",
   },
 };
@@ -307,8 +303,9 @@ export function copyProblemEmail(record, { sent = false, attached = false } = {}
   };
 }
 
-/** The visitor's copy, in their language. Reply-To is the shop. `attached`: the two PDFs (terms, EU notice) are there. */
-export function visitorEmail(record, { attached = false } = {}) {
+/** The visitor's copy, in their language. Reply-To is the shop. The two PDFs (terms, EU notice) go with it, unannounced
+ * in the text (Harold, 2026-12-23: the line about them read as clutter). */
+export function visitorEmail(record) {
   const r = record;
   const t = VISITOR[r.lang] || VISITOR.fr;
   const where = placeOf(r);
@@ -328,8 +325,7 @@ export function visitorEmail(record, { attached = false } = {}) {
 <p>${esc(t.next)}</p>
 <p>${esc(t.onSale)}</p>
 <p>${esc(t.reply)}</p>
-${attached ? `<p>${esc(t.attached)}</p>
-` : ""}<p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>").replace("ateliersauvageheusy.be", `<a href="${SITE}${r.lang === "fr" ? "" : `/${r.lang}`}/" style="color:#292524">ateliersauvageheusy.be</a>`)}</p>
+<p>${esc(t.bye)}<br>${SIGNATURE.map(esc).join("<br>").replace("ateliersauvageheusy.be", `<a href="${SITE}${r.lang === "fr" ? "" : `/${r.lang}`}/" style="color:#292524">ateliersauvageheusy.be</a>`)}</p>
 ${companyHtml}
 </div>`;
 
@@ -345,7 +341,6 @@ ${companyHtml}
     t.onSale,
     "",
     t.reply,
-    ...(attached ? ["", t.attached] : []),
     "",
     t.bye,
     ...SIGNATURE,

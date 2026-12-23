@@ -107,14 +107,11 @@ test("the visitor's email is in their language, with links to their language's p
   assert.match(nl.text, /Levering naar: Vrijthof 12, 6211 AB Maastricht, Nederland/);
 });
 
-test("the visitor's email: the company, and the two PDFs only when they are attached", () => {
+test("the visitor's email: the company, no line about the attachments, and the two PDFs exist", () => {
   for (const lang of ["fr", "en", "nl", "de"]) {
     const { record } = checkRequest({ ...good, lang }, catalogue);
-    const without = visitorEmail(record);
-    const mail = visitorEmail(record, { attached: true });
-    const line = { fr: "en pièces jointes", en: "Attached are", nl: "In bijlage", de: "Im Anhang" }[lang];
-    assert.ok(mail.html.includes(line) && mail.text.includes(line), lang);
-    assert.ok(!without.html.includes(line) && !without.text.includes(line), lang);
+    const mail = visitorEmail(record);
+    assert.doesNotMatch(mail.html + mail.text, /pièces jointes|Attached|In bijlage|Im Anhang|undefined/, lang);
     assert.ok(mail.html.includes(COMPANY) && mail.text.includes(COMPANY), lang);
     for (const file of [termsFile(lang), noticeFile(lang)]) assert.ok(existsSync(new URL(`..${file.path}`, import.meta.url)), file.path);
   }

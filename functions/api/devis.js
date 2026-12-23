@@ -114,7 +114,7 @@ export const onRequestPost = async ({ request, env }) => {
   const attached = attachments.length > 0;
   const files = attached ? { attachments } : {};
   try {
-    const mail = visitorEmail(record, { attached });
+    const mail = visitorEmail(record);
     await sendEmailWithRetry(env, `${id}-visitor`, { from, to: [record.email], reply_to: env.QUOTE_TO, ...mail, ...files });
     record.emailed.visitor = true;
   } catch (err) {
