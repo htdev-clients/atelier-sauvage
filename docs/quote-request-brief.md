@@ -251,6 +251,16 @@ checked by the shop or its adviser before launch.
     that has no registration number (Code de l'environnement art. L541-10-9; ministry FAQ of 1 August 2022).
   - Ways without registering: France through Selency or Whoppah; the shop delivers itself and takes blankets and
     packaging back (our reading: no packaging is left with the customer); the customer collects in the shop.
+  - Read again 2026-12-23: the EU packaging regulation (PPWR, Reg. 2025/40, art. 45(3)) has also asked, since 12 August
+    2026, for an authorised representative in each other EU country where a seller sends packed goods to consumers
+    (the Netherlands and Luxembourg too). EU negotiators agreed on 1 December 2026 to suspend it until 2032 for EU
+    sellers under 1 tonne of packaging a year per country; registration and fees stay. Not yet published on
+    2026-12-23. Providers' prices for a representative: about 250 to 300 EUR a year in Germany, from 190 EUR (excl.
+    VAT) in France; French law also asks for one (consultants' pages, not checked in Légifrance).
+  - Complying, if Harold ever wants parcels there: Germany, LUCID (free) + a system contract (about 39 EUR a year) +
+    yearly quantities in both; France, Citeo through a representative (identification number from ADEME, in the terms
+    of sale) + 110 EUR a year. About 600 EUR a year for both today, about 150 once the suspension applies (France: to
+    check then).
   - The shop's request email says so when the address is in one of the two (`SHOP_PACKAGING` in `quote/core.js`).
 
 **Checklist A: what the customer must have in writing before saying yes** (the automatic copy's two PDFs, and the shop's own
