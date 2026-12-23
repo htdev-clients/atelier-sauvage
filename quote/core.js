@@ -126,7 +126,7 @@ const SHOP_REPLY = [
 // Parcels to these countries: packaging rules the shop has to meet first (docs/quote-request-brief.md, section 5).
 const SHOP_PACKAGING = {
   DE: "Livraison en Allemagne : avant d'y envoyer un colis, la loi allemande demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
-  FR: "Livraison en France : avant d'y envoyer un colis, la loi française demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : passer par Selency ou Whoppah, livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
+  FR: "Livraison en France : avant d'y envoyer un colis, la loi française demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
 };
 const SHOP_STEPS = [
   "Quand le client accepte (et, si tu as signalé des défauts, qu'il les accepte sur une ligne à part), vérifier que les objets sont encore là.",

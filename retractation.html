@@ -8,8 +8,9 @@ sitemap: false
 ---
 {% comment %}
   The online withdrawal function (law since 19 June 2026; docs/quote-request-brief.md, section 4). The footer link
-  and the delivery page reach it under its legal label (translations.<lang>.withdrawal.function_label); the button
-  that sends it carries the confirmation label (confirm_label). assets/js/withdrawal.js sends the statement to
+  and the delivery page reach it under its label (translations.<lang>.withdrawal.function_label, "Renoncer à un
+  achat"); the button that sends it carries the confirmation label (confirm_label). The page first says, in four
+  steps, what withdrawing means in practice (return at the buyer's cost, refund), then the form. assets/js/withdrawal.js sends the statement to
   functions/api/retractation.js and shows the acknowledgement, which the customer also gets by email.
 {% endcomment %}
 {% assign t = site.data.translations[site.active_lang] %}
@@ -19,16 +20,28 @@ sitemap: false
 <main class="bg-stone-50 min-h-screen pt-28 md:pt-32 pb-20" data-withdrawal-page>
   <div class="max-w-3xl mx-auto px-4 md:px-8">
     <h1 class="font-serif text-3xl md:text-4xl text-stone-900">{{ w.heading }}</h1>
-    <div class="mt-4 space-y-3 text-stone-600 leading-relaxed">
-      <p>{{ w.intro }}</p>
-      <p>{{ w.other_ways }} <a href="/livraison-retours/#retractation" class="underline underline-offset-2 hover:text-stone-900">{{ w.conditions_link }}</a></p>
-    </div>
+    <p class="mt-4 text-stone-600 leading-relaxed">{{ w.intro }}</p>
 
-    <form data-withdrawal-form novalidate class="mt-10 space-y-5 text-sm text-stone-800">
-      <div>
-        <label for="w-name" class="block font-medium">{{ w.name }} *</label>
-        <input id="w-name" name="name" type="text" required maxlength="100" autocomplete="name"
-               class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+    <h2 class="mt-10 font-serif text-2xl text-stone-900">{{ w.steps_heading }}</h2>
+    <ol class="mt-4 space-y-3 text-stone-600 leading-relaxed list-decimal pl-5 marker:text-stone-400">
+      {% for step in w.steps %}<li class="pl-1">{{ step }}</li>
+      {% endfor %}
+    </ol>
+    <p class="mt-4 text-stone-600">{{ w.details }} <a href="/livraison-retours/#retractation" class="underline underline-offset-2 hover:text-stone-900">{{ w.conditions_link }}</a></p>
+
+    <h2 data-withdrawal-form-heading class="mt-12 font-serif text-2xl text-stone-900">{{ w.form_heading }}</h2>
+    <form data-withdrawal-form novalidate class="mt-6 space-y-5 text-sm text-stone-800">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="w-first-name" class="block font-medium">{{ t.quote.first_name }} *</label>
+          <input id="w-first-name" name="first_name" type="text" required maxlength="80" autocomplete="given-name"
+                 class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+        </div>
+        <div>
+          <label for="w-last-name" class="block font-medium">{{ t.quote.last_name }} *</label>
+          <input id="w-last-name" name="last_name" type="text" required maxlength="80" autocomplete="family-name"
+                 class="mt-1 w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-base focus:border-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-800" />
+        </div>
       </div>
       <div>
         <label for="w-email" class="block font-medium">{{ w.email }} *</label>
@@ -57,12 +70,13 @@ sitemap: false
       <p class="text-xs text-stone-500 leading-relaxed">{{ w.privacy_note }} <a href="/mentions/#donnees" class="underline underline-offset-2 hover:text-stone-900">{{ t.quote.privacy_link }}</a></p>
     </form>
 
-    <div data-withdrawal-done class="hidden mt-10" role="status">
+    <div data-withdrawal-done class="hidden mt-12 scroll-mt-28" role="status">
       <h2 tabindex="-1" class="font-serif text-2xl text-stone-900 outline-none">{{ w.done_heading }}</h2>
       <p class="mt-4 text-stone-600 leading-relaxed">{{ w.done_body }}</p>
       <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm bg-white border border-stone-200 p-5">
         <dt class="text-stone-500">{{ w.received }}</dt><dd data-done="received" class="text-stone-900"></dd>
-        <dt class="text-stone-500">{{ w.name }}</dt><dd data-done="name" class="text-stone-900"></dd>
+        <dt class="text-stone-500">{{ t.quote.first_name }}</dt><dd data-done="first_name" class="text-stone-900"></dd>
+        <dt class="text-stone-500">{{ t.quote.last_name }}</dt><dd data-done="last_name" class="text-stone-900"></dd>
         <dt class="text-stone-500">{{ w.email }}</dt><dd data-done="email" class="text-stone-900 break-all"></dd>
         <dt class="text-stone-500">{{ w.contract }}</dt><dd data-done="contract" class="text-stone-900 whitespace-pre-wrap"></dd>
         <dt class="text-stone-500" data-done-message-label>{{ w.message }}</dt><dd data-done="message" class="text-stone-900 whitespace-pre-wrap"></dd>

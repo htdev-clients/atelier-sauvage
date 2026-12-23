@@ -45,13 +45,14 @@
     var field = function (name) { return String(data.get(name) || "").trim(); };
     var payload = {
       lang: lang,
-      name: field("name"),
+      first_name: field("first_name"),
+      last_name: field("last_name"),
       email: field("email"),
       contract: field("contract"),
       message: field("message"),
       token: field("cf-turnstile-response")
     };
-    if (!payload.name || !payload.email || !payload.contract) { error(texts.error_missing); return; }
+    if (!payload.first_name || !payload.last_name || !payload.email || !payload.contract) { error(texts.error_missing); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) { error(texts.error_email); return; }
 
     submit.disabled = true;
@@ -71,7 +72,8 @@
         if (out && out.ok) {
           var set = function (key, value) { var el = done.querySelector('[data-done="' + key + '"]'); if (el) el.textContent = value; };
           set("received", out.receivedAt ? receivedLabel(out.receivedAt) : "");
-          set("name", payload.name);
+          set("first_name", payload.first_name);
+          set("last_name", payload.last_name);
           set("email", payload.email);
           set("contract", payload.contract);
           set("message", payload.message);
@@ -84,10 +86,13 @@
           done.querySelector("[data-withdrawal-keep]").classList.toggle("hidden", out.emailed === false);
           done.querySelector("[data-withdrawal-no-shop]").classList.toggle("hidden", out.notified !== false);
           form.classList.add("hidden");
+          var formHeading = page.querySelector("[data-withdrawal-form-heading]");
+          if (formHeading) formHeading.classList.add("hidden");
           done.classList.remove("hidden");
           var h = done.querySelector("h2");
-          if (h) h.focus();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (h) h.focus({ preventScroll: true });
+          // The acknowledgement replaces the form, below the steps: bring it into view.
+          done.scrollIntoView({ behavior: "smooth", block: "start" });
           return;
         }
         resetTurnstile();

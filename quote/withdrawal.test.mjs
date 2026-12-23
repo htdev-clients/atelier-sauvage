@@ -5,7 +5,8 @@ import { checkWithdrawal, receivedLabel, withdrawalAck, withdrawalShopEmail } fr
 
 const body = {
   lang: "de",
-  name: " Jan\r\nMüller ",
+  first_name: " Jan\r\n",
+  last_name: " Müller ",
   email: "jan@example.de",
   contract: "Angebot vom 3. Dezember 2026, Nr. 24b <b>",
   message: "",
@@ -13,7 +14,7 @@ const body = {
 
 test("a complete statement is kept, cleaned", () => {
   const { record } = checkWithdrawal(body);
-  assert.deepEqual(record, { lang: "de", name: "Jan Müller", email: "jan@example.de", contract: "Angebot vom 3. Dezember 2026, Nr. 24b <b>", message: "" });
+  assert.deepEqual(record, { lang: "de", first_name: "Jan", last_name: "Müller", name: "Jan Müller", email: "jan@example.de", contract: "Angebot vom 3. Dezember 2026, Nr. 24b <b>", message: "" });
 });
 
 test("no honeypot: a statement is never dropped in silence", () => {
@@ -22,7 +23,9 @@ test("no honeypot: a statement is never dropped in silence", () => {
 
 test("missing fields, bad email", () => {
   assert.equal(checkWithdrawal({ ...body, contract: " " }).error, "missing");
-  assert.equal(checkWithdrawal({ ...body, name: "" }).error, "missing");
+  assert.equal(checkWithdrawal({ ...body, first_name: "" }).error, "missing");
+  assert.equal(checkWithdrawal({ ...body, last_name: " " }).error, "missing");
+  assert.equal(checkWithdrawal({ lang: "fr", name: "Jan Müller", email: "jan@example.de", contract: "x" }).error, "missing");
   assert.equal(checkWithdrawal({ ...body, email: "nope" }).error, "email");
   assert.equal(checkWithdrawal(null).error, "generic");
   assert.equal(checkWithdrawal({ ...body, lang: "xx" }).record.lang, "fr");
@@ -41,9 +44,13 @@ test("the acknowledgement holds the statement and when it was received, escaped,
   assert.match(ack.subject, /Widerruf/);
   assert.ok(ack.html.includes("am 15/12/2026 um 13:08 Uhr"));
   assert.ok(ack.html.includes("Nr. 24b &lt;b&gt;"));
-  assert.ok(ack.text.includes("Jan Müller"));
+  assert.ok(ack.text.includes("Guten Tag Jan Müller,"));
+  assert.ok(ack.text.includes("Vorname: Jan") && ack.text.includes("Nachname: Müller"));
+  assert.ok(ack.text.includes("auf Ihre Kosten"));
   const shop = withdrawalShopEmail(r);
   assert.ok(shop.html.includes("Référence : 20261215-120858-abc123"));
+  assert.ok(shop.text.includes("Prénom : Jan") && shop.text.includes("Nom : Müller"));
+  assert.equal(shop.subject, "Rétractation : Jan Müller");
   assert.match(shop.text, /ATTENTION : l'accusé de réception n'a pas pu être envoyé/);
   const shopAfterAck = withdrawalShopEmail({ ...r, emailed: { customer: true } });
   assert.match(shopAfterAck.text, /Le client a reçu un accusé de réception/);

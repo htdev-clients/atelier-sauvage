@@ -9,6 +9,15 @@ same traps.
 ---
 
 ## 2026-12-23
+- **Withdrawal page** (Harold, after his test): the link reads "Renoncer à un achat" instead of "Renoncer au contrat
+  ici" (readers did not know which contract; CDE VI.61/2 allows "une formule analogue dénuée d'ambiguïté"), in the
+  footer's own style, still first (it was larger, lighter and underlined after the blind review's finding 16: the law
+  asks for "clairement visible", and email-concluded sales seem outside it anyway). The page now says in four steps
+  what withdrawing means: tell us, return the piece within 14 days at your cost (about the delivery price at most),
+  refund within 14 days, loss of value deducted. First and last name apart, as in the quote form; the example for the
+  purchase describes the piece ("la commode en teck livrée le 12 décembre") instead of a quote date and number.
+- **Selency and Whoppah** are no longer suggested in the shop's email for a French address (Harold: the site is meant
+  to sell without them).
 - **Germany: two years, like France** (Harold). One year for a German consumer holds only if they accept it in a
   sentence of their own before buying (BGB §476(2)); the request email gave the shop that German sentence to ask for.
   It added a step in a language nobody at the shop speaks, and a missed sentence meant two years anyway. Now the

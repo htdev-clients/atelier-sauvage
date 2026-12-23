@@ -66,8 +66,9 @@
     <div class="border-t border-stone-800 px-8 md:px-12 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-stone-500">
         <p>© {{ 'now' | date: "%Y" }} Atelier Sauvage · <span class="whitespace-nowrap">{{ t.footer.credit }} <a href="{{ t.footer.credit_url }}" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white transition-colors">HTDev</a></span></p>
         <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            {% comment %}The withdrawal function must be easy to find and prominent (CDE art. VI.61/2): first, larger, lighter.{% endcomment %}
-            <a href="/retractation/" class="text-sm text-stone-200 underline underline-offset-2 hover:text-white transition-colors">{{ t.withdrawal.function_label }}</a>
+            {% comment %}The withdrawal function must be easy to find (CDE art. VI.61/2): first of these links, in their
+            style (Harold, 2026-12-23; it was larger, lighter and underlined before).{% endcomment %}
+            <a href="/retractation/" class="hover:text-white transition-colors">{{ t.withdrawal.function_label }}</a>
             <a href="/livraison-retours/" class="hover:text-white transition-colors">{{ t.footer.conditions }}</a>
             <a href="{% if site.active_lang == site.default_lang %}/mentions/{% else %}/{{ site.active_lang }}/mentions/{% endif %}"
                class="hover:text-white transition-colors">{{ t.footer.legal }}</a>

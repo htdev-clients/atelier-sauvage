@@ -158,12 +158,12 @@ emails the visitor on a free plan; most keep data in the US).
 |---|---|
 | `/livraison-retours/` (four languages): how a purchase works, delivery, withdrawal (the official model instructions filled in for the shop, a note on bulky items, the model form), the 1-year guarantee with the EU notice, complaints, mediation and applicable law | `livraison-retours.html`, `_includes/conditions/{fr,en,nl,de}.html`, styles `.conditions` in `assets/css/input.css` |
 | The EU harmonised guarantee notice (Reg. 2025/1960): the Commission's files, unchanged (PNG for FR/NL/DE, SVG for EN: no English PNG), linked to full size and to Your Europe; the same notice as a PDF, attached to the visitor's copy of the request | `_includes/guarantee-notice.html`, `assets/img/legal/`, `assets/legal/` |
-| `/retractation/`: the withdrawal function, labels of the law ("renoncer au contrat ici" / "confirmer la rétractation" and their NL, EN, DE versions) | `retractation.html`, `assets/js/withdrawal.js`, texts `withdrawal:` in `_data/translations.yml` |
+| `/retractation/`: the withdrawal function, "Renoncer à un achat" (the law's "renoncer au contrat ici" or an unambiguous equivalent; Harold, 2026-12-23) / "confirmer la rétractation" and their NL, EN, DE versions; four steps on what withdrawing means (return at the buyer's cost, refund), then the form, first and last name apart | `retractation.html`, `assets/js/withdrawal.js`, texts `withdrawal:` in `_data/translations.yml` |
 | Its Function: checks, Turnstile (no honeypot), KV `retractation:<id>` (kept 3 years), the acknowledgement with date and time to the customer first, then an email to the shop (Reply-To the customer) that says whether the acknowledgement went out; each tried twice. "ok" as soon as one of the three worked, and the page shows only what was really sent | `functions/api/retractation.js`, `quote/withdrawal.js`, shared request code `quote/net.js` |
 | The terms of sale as a PDF, attached to the visitor's copy of the request with the EU notice | `scripts/conditions_pdf.mjs` (from the built `/livraison-retours/`), `assets/legal/conditions-<lang>.pdf`, `scripts/conditions_pdf.json` and `quote/conditions-pdf.test.mjs` (the test fails when the PDFs are behind the page) |
 | The quote: written by the shop as a reply to the request email, which lists what it must say (2026-12-22; before, a pre-written quote in the customer's language, `quote/reply.js`, removed) | `shopEmail` in `quote/core.js` |
 | Legal notice: RPM and court, a fuller privacy section (data, purposes and bases, recipients, transfers, retention, rights, the APD), Turnstile and `localStorage` in the cookie section | `mentions.html`, `mentions:` in `_data/translations.yml`, `_data/shop.yml` `company:` |
-| Footer links: "Livraison, retours et garantie", "Renoncer au contrat ici" | `_includes/footer.html` |
+| Footer links: "Renoncer à un achat" (first, in the same style as the others since 2026-12-23), "Livraison, retours et garantie" | `_includes/footer.html` |
 
 **The withdrawal texts** (`_includes/conditions/<lang>.html`, the two blockquotes) are the official model texts (Belgian
 CDE annexes 1 and 2 for FR and NL; the directive's annex I for EN and DE), filled in with the options for one or several
@@ -230,7 +230,7 @@ checked by the shop or its adviser before launch.
   link to Your Europe, **and in the shop**. Needed even without the form.
 - **Two delivery options when delivering in Belgium** (VI.45/2): pickup in the shop counts as one.
   The form has no pickup choice (Harold); every quote says the item can also be collected from the shop.
-- **Withdrawal function** ("renoncer au contrat ici", Dir. 2023/2673 art. 11a, CDE VI.61/2 since
+- **Withdrawal function** ("renoncer au contrat ici" or "une formule analogue dénuée d'ambiguïté": on the site "Renoncer à un achat"; Dir. 2023/2673 art. 11a, CDE VI.61/2 since
   14 August 2026): required for contracts concluded on an online interface. Email-concluded sales seem
   outside it (not confirmed); built anyway (`/retractation/`, section 3a).
 - **Consumer mediation:** the Service de médiation pour le consommateur is named on the page and in each
@@ -249,8 +249,12 @@ checked by the shop or its adviser before launch.
     Marketplaces must check the registration too (verpackungsregister.org).
   - France: 110 EUR a year under 10,000 units (Citeo, 2027 price guide). A marketplace carries the duty for a seller
     that has no registration number (Code de l'environnement art. L541-10-9; ministry FAQ of 1 August 2022).
-  - Ways without registering: France through Selency or Whoppah; the shop delivers itself and takes blankets and
-    packaging back (our reading: no packaging is left with the customer); the customer collects in the shop.
+  - Ways without registering: the shop delivers itself and takes blankets and packaging back (our reading: no
+    packaging is left with the customer); the customer collects in the shop. (Selency or Whoppah for France were
+    listed too until 2026-12-23; Harold dropped them: the site is meant to sell without them.)
+  - Vintage Addict (Liège), which offers parcels to France and Germany on its delivery page, is not in the German
+    register (searched by name, VAT number and postcode on 2026-12-23) and shows no French identification number in
+    its terms: it does not appear to comply either.
   - Read again 2026-12-23: the EU packaging regulation (PPWR, Reg. 2025/40, art. 45(3)) has also asked, since 12 August
     2026, for an authorised representative in each other EU country where a seller sends packed goods to consumers
     (the Netherlands and Luxembourg too). EU negotiators agreed on 1 December 2026 to suspend it until 2032 for EU
