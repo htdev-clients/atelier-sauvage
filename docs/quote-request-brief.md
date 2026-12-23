@@ -111,8 +111,9 @@ through `env.ASSETS`), never from the request.
 **Pages settings the Function reads** (dashboard, Production and Preview; no `wrangler.toml`, which
 would make the dashboard's bindings read-only):
 - secrets `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY` (without it a preview uses Cloudflare's always-pass test secret);
-- variables `QUOTE_FROM` (e.g. `devis@ateliersauvageheusy.be`) and `QUOTE_TO` (Production: the shop's
-  Gmail; Preview: a test inbox, so tests never reach the shop);
+- variables `QUOTE_FROM` (e.g. `devis@ateliersauvageheusy.be`) and `QUOTE_TO` (the shop's Gmail; Preview had
+  Harold's Gmail as a test inbox until 2026-12-23, then the shop's too, for the test with the shop: a preview request
+  now reaches the shop);
 - KV `ATELIER_STORE` (already bound; Preview and Production share the one namespace, `ATELIER_DATA`, so
   test requests from a preview land next to real ones: delete them after a test). On a preview without the email settings a request is only
   stored (answer ok). **On the live site** (`ateliersauvageheusy.be`, `atelier-sauvage.pages.dev`) a
@@ -132,7 +133,7 @@ would make the dashboard's bindings read-only):
   **Done 2026-12-22:** domain verified in `eu-west-1` (open and click tracking off), records on Cloudflare (the three
   above, DMARC `p=none`, and a fifth Resend now asks for: CNAME `rsend` to `send.forge.rmta.net`, Resend Forge, DNS only),
   sending key "Atelier Sauvage - Cloudflare Pages quote emails" in `RESEND_API_KEY` for Production and Preview, full-access
-  key deleted. `QUOTE_FROM` and `QUOTE_TO` set the same day (Preview: Harold's Gmail as the test inbox).
+  key deleted. `QUOTE_FROM` and `QUOTE_TO` set the same day (Preview: Harold's Gmail as the test inbox; the shop's Gmail since 2026-12-23).
 - **Turnstile widget** on Harold's Cloudflare account, hostnames `ateliersauvageheusy.be` and
   `atelier-sauvage.pages.dev`; its site key in `_config.yml`, its secret in Pages. **Done 2026-12-22**, Production and
   Preview. End-to-end test on the preview the same day (test keys, then switched to the real ones): two requests (FR to
@@ -243,7 +244,12 @@ checked by the shop or its adviser before launch.
 - **VAT (accountant):** the margin-scheme question from the e-commerce brief is still open. For
   margin-scheme goods sold to consumers in other EU countries, VAT stays Belgian, on the margin (VAT
   Directive art. 35); delivery charged by the dealer is part of the selling price (art. 312).
-- **Parcels to Germany and France: packaging rules** (read 2026-12-18; Harold does not want to pay for them). Both
+- **Parcels to Germany and France: packaging rules** (read 2026-12-18; Harold does not want to pay for them).
+  **Decision 2026-12-23 (Harold): no registration anywhere, risk accepted for a very low volume; France and Germany are
+  treated like the other countries, parcels included, and the shop's email has no reminder any more.** What follows is
+  kept for the day someone complains or the volume grows. In Germany a complaint usually comes as a competitor's
+  lawyer's warning (Abmahnung), about 1,000 to 1,600 EUR, and a missing LUCID registration is one of the common
+  grounds (Händlerbund, which sells protection against them: not neutral). Both
   countries want a foreign shop that sends packed goods to private customers to register and pay for recycling the
   packaging, from the first parcel.
   - Germany: LUCID register (free), a contract with a collection system (from about 39 EUR a year), yearly quantities.
@@ -266,7 +272,8 @@ checked by the shop or its adviser before launch.
     yearly quantities in both; France, Citeo through a representative (identification number from ADEME, in the terms
     of sale) + 110 EUR a year. About 600 EUR a year for both today, about 150 once the suspension applies (France: to
     check then).
-  - The shop's request email says so when the address is in one of the two (`SHOP_PACKAGING` in `quote/core.js`).
+  - Until 2026-12-23 the shop's request email said so when the address was in one of the two (`SHOP_PACKAGING`,
+    removed that day).
 
 **Checklist A: what the customer must have in writing before saying yes** (the automatic copy's two PDFs, and the shop's own
 quote email, whose points the request email lists; four languages):

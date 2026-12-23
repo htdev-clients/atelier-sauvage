@@ -16,7 +16,7 @@
 // (translations.<lang>.quote.error_<code>).
 //
 // Settings on the Pages project (Production and Preview):
-//   QUOTE_TO              where requests go (Preview: a test inbox, never the shop)
+//   QUOTE_TO              where requests go: the shop's Gmail (Preview too since 2026-12-23, for the test with the shop)
 //   QUOTE_FROM            sender, on a domain verified in Resend, e.g. devis@ateliersauvageheusy.be
 //   RESEND_API_KEY        secret: the shop's own Resend account, a sending-only key
 //   TURNSTILE_SECRET_KEY  secret: from the Turnstile widget; without it, previews use Cloudflare's always-pass test

@@ -21,8 +21,13 @@ same traps.
   what withdrawing means: tell us, return the piece within 14 days at your cost (about the delivery price at most),
   refund within 14 days, loss of value deducted. First and last name apart, as in the quote form; the example for the
   purchase describes the piece ("la commode en teck livrée le 12 décembre") instead of a quote date and number.
-- **Selency and Whoppah** are no longer suggested in the shop's email for a French address (Harold: the site is meant
-  to sell without them).
+- **Parcels to France and Germany: like everywhere else** (Harold). Vintage Addict, which sends parcels there, is not
+  registered either; Harold accepts the risk for a very low volume ("we'll see if someone complains"), knowing that in
+  Germany a complaint usually comes as a competitor's lawyer's warning (Abmahnung, about 1,000 to 1,600 EUR). The
+  shop's request email no longer has a packaging paragraph for any country (`SHOP_PACKAGING` removed); Selency and
+  Whoppah had been dropped from it earlier the same day.
+- **The preview sends to the shop** (Harold): Preview `QUOTE_TO` is the shop's Gmail, as in Production, so the next
+  test, with the shop, runs like the live site. Any request sent on the preview now reaches the shop.
 - **Germany: two years, like France** (Harold). One year for a German consumer holds only if they accept it in a
   sentence of their own before buying (BGB §476(2)); the request email gave the shop that German sentence to ask for.
   It added a step in a language nobody at the shop speaks, and a missed sentence meant two years anyway. Now the
@@ -96,6 +101,8 @@ two years like France, and `quote/reply.js` is gone: see those days.)
 **Worth knowing.** The EU notice stays as it is: it already says second-hand goods can have a shorter period.
 
 ### Parcels to Germany and France: a reminder, no registration
+
+*Replaced on 2026-12-23: no reminder; France and Germany are treated like the other countries (entry of that day).*
 
 **Context.** Both countries want a foreign shop that sends parcels to private customers to register and pay for recycling the
 packaging, from the first parcel. Harold wants to keep both countries without paying.

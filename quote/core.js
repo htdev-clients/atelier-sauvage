@@ -124,11 +124,6 @@ const SHOP_REPLY = [
   "les défauts connus de chaque objet, s'il y en a ;",
   "comment accepter : avec une des phrases de l'e-mail de confirmation qu'il a reçu (elles disent qu'il s'engage à payer le total ; la loi le demande).",
 ];
-// Parcels to these countries: packaging rules the shop has to meet first (docs/quote-request-brief.md, section 5).
-const SHOP_PACKAGING = {
-  DE: "Livraison en Allemagne : avant d'y envoyer un colis, la loi allemande demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
-  FR: "Livraison en France : avant d'y envoyer un colis, la loi française demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
-};
 const SHOP_STEPS = [
   "Quand le client accepte en écrivant qu'il s'engage à payer le total (et, si tu as signalé des défauts, qu'il les accepte sur une ligne à part), vérifier que les objets sont encore là.",
   "Faire la facture dans Falco et l'envoyer au client par e-mail, en écrivant que la vente est confirmée. Mettre les objets en « Vendu » dans le tableau du catalogue.",
@@ -138,7 +133,6 @@ const SHOP_STEPS = [
 /** The shop's email, in French. Reply-To is the visitor: answering it writes to them. */
 export function shopEmail(record) {
   const r = record;
-  const packaging = SHOP_PACKAGING[r.country] || "";
   const country = COUNTRIES.fr[r.country] || r.country;
   const where = `${r.street}, ${r.postcode} ${r.town} (${country})`;
   const numbers = r.items.map((i) => i.number).join(", ");
@@ -176,8 +170,7 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
 <p style="margin:20px 0 4px;font-weight:bold">Ta réponse</p>
 <p style="margin:0 0 4px">${esc(SHOP_REPLY_INTRO)}</p>
 <ul style="margin:0;padding-left:20px">${SHOP_REPLY.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ul>
-${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
-` : ""}<p style="margin:20px 0 4px;font-weight:bold">Et ensuite</p>
+<p style="margin:20px 0 4px;font-weight:bold">Et ensuite</p>
 <ol style="margin:0;padding-left:20px">${SHOP_STEPS.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ol>
 <p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit aussi directement à ${esc(r.name)} (${esc(r.email)}).${r.id ? ` Référence : ${esc(r.id)}` : ""}</p>
 </div>`;
@@ -201,7 +194,6 @@ ${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
     SHOP_REPLY_INTRO,
     ...SHOP_REPLY.map((s) => `- ${s}`),
     "",
-    ...(packaging ? [packaging, ""] : []),
     "Et ensuite :",
     ...SHOP_STEPS.map((s, n) => `${n + 1}. ${s}`),
     "",

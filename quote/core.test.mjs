@@ -163,12 +163,10 @@ test("no country gets a sentence to sign about the guarantee (Germany has two ye
   }
 });
 
-test("the shop is reminded of the packaging rules for France and Germany only", () => {
+test("every country gets the same shop email: no packaging reminder (Harold, 2026-12-23)", () => {
   for (const country of ["BE", "NL", "LU", "DE", "FR"]) {
     const mail = shopEmail(checkRequest({ ...good, country }, catalogue).record);
-    const reminded = ["DE", "FR"].includes(country);
-    assert.equal(mail.html.includes("recyclage des emballages"), reminded, country);
-    assert.equal(mail.text.includes("recyclage des emballages"), reminded, country);
+    assert.doesNotMatch(mail.html + mail.text, /emballage|colis/, country);
   }
 });
 
