@@ -4,6 +4,9 @@
   include.size: "large" on the item page, small (default) on catalogue cards, where product-card.html
   puts it under a "Voir l'objet" link and gives the pair its top margin. Filled dark in both sizes (the main action);
   "Voir l'objet" is its outline counterpart (Harold, 2026-12-23).
+  A sold item (include.item.sold) gets the same button greyed out and disabled, without data-quote-add, so
+  quote.js leaves it alone (Harold, 2026-12-23: sold cards keep their two buttons). Only cards show it: the
+  item page of a sold item says it is sold and offers the catalogue instead.
 {% endcomment %}
 {% assign t = site.data.translations[site.active_lang] %}
 {% if include.size == 'large' %}
@@ -11,9 +14,16 @@
 {% else %}
   {% assign quote_btn_classes = 'w-full px-1 py-2.5 text-[11px] leading-snug tracking-wider sm:tracking-widest bg-stone-800 text-stone-50 hover:bg-stone-900' %}
 {% endif %}
+{% if include.item.sold %}
+<button type="button" disabled
+        class="{{ quote_btn_classes | replace: 'bg-stone-800 text-stone-50 hover:bg-stone-900', 'bg-stone-200 text-stone-400' }} inline-flex items-center justify-center gap-2 border border-stone-200 uppercase font-bold cursor-not-allowed">
+  {{ t.product.request_quote }}
+</button>
+{% else %}
 <button type="button" data-quote-add="{{ include.item.number }}"
         data-description="{{ include.item.description | strip | escape }}" data-price="{{ include.item.prix | strip | escape }}"
         class="{{ quote_btn_classes }} inline-flex items-center justify-center gap-2 border border-stone-800 uppercase font-bold transition-colors">
   <span data-label-add>{{ t.product.request_quote }}</span>
   <span data-label-in class="hidden">{{ t.product.in_request }}&nbsp;&#10003;</span>
 </button>
+{% endif %}

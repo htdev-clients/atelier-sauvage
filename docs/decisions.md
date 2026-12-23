@@ -26,6 +26,10 @@ same traps.
   Germany a complaint usually comes as a competitor's lawyer's warning (Abmahnung, about 1,000 to 1,600 EUR). The
   shop's request email no longer has a packaging paragraph for any country (`SHOP_PACKAGING` removed); Selency and
   Whoppah had been dropped from it earlier the same day.
+- **Sold items keep their two buttons on the cards** (Harold: a card without buttons among cards with them looked
+  incoherent). "Voir l'objet" opens the item's page as usual (it says "Vendu" and offers the catalogue); "Demander un
+  devis" is greyed out and disabled, with no `data-quote-add`, so `quote.js` ignores it. The sold item's page is
+  unchanged: no button there.
 - **The preview sends to the shop** (Harold): Preview `QUOTE_TO` is the shop's Gmail, as in Production, so the next
   test, with the shop, runs like the live site. Any request sent on the preview now reaches the shop.
 - **Germany: two years, like France** (Harold). One year for a German consumer holds only if they accept it in a

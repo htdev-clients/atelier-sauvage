@@ -42,14 +42,15 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
   description, price with "TVA comprise", the button, and a line on delivery. Sold items keep their
   page with "Vendu" and a link back to the catalogue. Product JSON-LD with an offer when there is a
   price. The card's description links to the page, and so does a "Voir l'objet" / "View item" / "Bekijk het object" /
-  "Objekt ansehen" button above "Demander un devis" on available items (Harold, 2026-12-22: the link alone was not clear
+  "Objekt ansehen" button above "Demander un devis" on every card (Harold, 2026-12-22: the link alone was not clear
   enough). One above the other, not side by side: on cards 164 to 294 px wide their texts would wrap. "Demander un
   devis" is filled dark (the main action, as on the item page), "Voir l'objet" its outline (Harold, 2026-12-23).
 - **A button on every available item** of the catalogue grid, the homepage's latest four and the item
   page: "Demander un devis" / "Request a quote" / "Offerte aanvragen" / "Angebot anfragen"
   (`_includes/quote-button.html`). One click puts the item in "Ma demande" (a list kept in the
   browser, `localStorage` key `as_quote`, at most 20 items) and opens `/demande/`. Once in the list the
-  button reads "Dans votre demande" and opens the list. Not on sold items.
+  button reads "Dans votre demande" and opens the list. A sold item's card shows it greyed out and disabled, under a
+  working "Voir l'objet", so every card has the same two buttons (Harold, 2026-12-23); its page shows no button.
 - **A navbar link** "Ma demande" with a counter, shown only when the list is not empty.
 - **One line above the catalogue grid**: prices include VAT, delivery on quote to the five countries.
 - **`/demande/`** (`demande.html`, `noindex`): the list (photo, description, number, price, remove),
