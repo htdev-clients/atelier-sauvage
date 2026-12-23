@@ -43,7 +43,8 @@ Belgian/EU law; form, email and payment tools), key points checked by hand. Sour
   page with "Vendu" and a link back to the catalogue. Product JSON-LD with an offer when there is a
   price. The card's description links to the page, and so does a "Voir l'objet" / "View item" / "Bekijk het object" /
   "Objekt ansehen" button above "Demander un devis" on available items (Harold, 2026-12-22: the link alone was not clear
-  enough). One above the other, not side by side: on cards 164 to 294 px wide their texts would wrap.
+  enough). One above the other, not side by side: on cards 164 to 294 px wide their texts would wrap. "Demander un
+  devis" is filled dark (the main action, as on the item page), "Voir l'objet" its outline (Harold, 2026-12-23).
 - **A button on every available item** of the catalogue grid, the homepage's latest four and the item
   page: "Demander un devis" / "Request a quote" / "Offerte aanvragen" / "Angebot anfragen"
   (`_includes/quote-button.html`). One click puts the item in "Ma demande" (a list kept in the
@@ -85,8 +86,7 @@ emails went out. If the shop's email fails, the visitor sees an error and no cop
 **The shop's steps:**
 1. Is the piece still there? Price the delivery.
 2. Answer the request email with Gmail's Reply (it goes to the customer), in their language if possible: delivery
-   price and total (or another solution), delivery time, known defects; a customer in Germany is asked for the
-   one-year sentence. The request email lists these points. (Until 2026-12-22 a pre-written quote and an "Écrire le
+   price and total (or another solution), delivery time, known defects. The request email lists these points. (Until 2026-12-22 a pre-written quote and an "Écrire le
    devis" button did this; Harold dropped them: simpler for his mum to write herself.)
 3. The customer replies "yes". The shop checks the piece is still there, makes the invoice in Falco and confirms by
    email: that concludes the sale. The customer pays, then delivery.
@@ -174,8 +174,10 @@ price given in the quote). Do not rephrase them.
 well as at a distance. It only holds when the buyer was told clearly before buying, and the shop has to prove it
 (otherwise 2 years applies), so it is written in the terms (sent as a PDF with every request's copy) and, in the
 shop, on a sign (`quote-request/affiche-garantie/garantie-1-an.pdf`) and on the receipt or invoice: "Garantie légale :
-1 an (objets d'occasion)". By country of the delivery address: France 2 years (French law has no shorter period for
-second-hand goods); Germany 1 year, accepted in a sentence of its own (BGB §476(2)): the request email gives the shop that German sentence to ask for; without it, two years. A known defect is not covered only if it is described specifically and the buyer accepts it
+1 an (objets d'occasion)". By country of the delivery address: France and Germany 2 years. France: French law has no shorter period for
+second-hand goods. Germany: one year would need a sentence of its own from the customer, in German, accepted before buying
+(BGB §476(2)), otherwise two years; Harold chose two years on 2026-12-23 (until then the request email gave the shop
+that sentence to ask for). A known defect is not covered only if it is described specifically and the buyer accepts it
 expressly and separately (ancien Code civil art. 1649ter §7, Dir. 2019/771 art. 7(5)): the quote has a line for
 them and asks for a separate acceptance line. In the shop, the same goes on the receipt or invoice with the
 buyer's initials. Normal wear for the piece's age is judged by what a buyer can reasonably expect.
@@ -262,7 +264,7 @@ quote email, whose points the request email lists; four languages):
 6. Withdrawal: 14 days from the day after delivery or pickup, how to withdraw, the model form
    attached, who pays the return, the return cost or its maximum for furniture, the refund rules.
 7. Guarantee: the harmonised notice (image or link), and the one-year second-hand period stated clearly (two years
-   for France; a separate acceptance for Germany).
+   for France and Germany).
 8. How to complain.
 9. How to accept: reply with the sentence that says the customer commits to pay the amount (VI.46 §2), one for
    delivery and one for pickup, and a separate line for the known defects.

@@ -112,7 +112,7 @@ test("the visitor's email: the company, and the two PDFs only when they are atta
     const { record } = checkRequest({ ...good, lang }, catalogue);
     const without = visitorEmail(record);
     const mail = visitorEmail(record, { attached: true });
-    const line = { fr: "En pièces jointes", en: "Attached:", nl: "In bijlage", de: "Im Anhang" }[lang];
+    const line = { fr: "en pièces jointes", en: "Attached are", nl: "In bijlage", de: "Im Anhang" }[lang];
     assert.ok(mail.html.includes(line) && mail.text.includes(line), lang);
     assert.ok(!without.html.includes(line) && !without.text.includes(line), lang);
     assert.ok(mail.html.includes(COMPANY) && mail.text.includes(COMPANY), lang);
@@ -140,12 +140,10 @@ test("the shop's email: no pre-written quote, a short list of what the answer mu
   assert.doesNotMatch(mail.html + mail.text, /—|undefined/);
 });
 
-test("a customer in Germany: the shop asks for the one-year sentence; nobody else", () => {
+test("no country gets a sentence to sign about the guarantee (Germany has two years, like France, since 2026-12-23)", () => {
   for (const country of ["BE", "NL", "LU", "DE", "FR"]) {
     const mail = shopEmail(checkRequest({ ...good, country }, catalogue).record);
-    const asked = country === "DE";
-    assert.equal(mail.html.includes("Gewährleistung ein Jahr beträgt"), asked, country);
-    assert.equal(mail.text.includes("Gewährleistung ein Jahr beträgt"), asked, country);
+    assert.doesNotMatch(mail.html + mail.text, /Gewährleistung ein Jahr|ligne à part :/, country);
   }
 });
 

@@ -57,7 +57,7 @@
   {% if include.item.has_page %}{% unless status_cleaned == 'vendu' %}
   <div class="mt-3 grid grid-cols-1 gap-2">
     <a href="/catalogue/{{ include.item.number }}/"
-       class="w-full inline-flex items-center justify-center px-1 py-2.5 text-[11px] leading-snug tracking-wider sm:tracking-widest border border-stone-300 text-stone-600 uppercase font-bold transition-colors hover:border-stone-800 hover:text-stone-800">
+       class="w-full inline-flex items-center justify-center px-1 py-2.5 text-[11px] leading-snug tracking-wider sm:tracking-widest border border-stone-800 text-stone-800 uppercase font-bold transition-colors hover:bg-stone-800 hover:text-stone-50">
       {{ site.data.translations[site.active_lang].product.view_item }}<span class="sr-only">&nbsp;: {{ include.item.description | escape }}</span>
     </a>
     {% include quote-button.html item=include.item %}

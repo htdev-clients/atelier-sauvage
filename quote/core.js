@@ -123,10 +123,6 @@ const SHOP_REPLY = [
   "le délai de livraison (sans délai écrit, c'est au plus tard 30 jours après la vente) ;",
   "les défauts connus de chaque objet, s'il y en a.",
 ];
-// A customer in Germany gets one year on a second-hand piece only if they agree to it on its own line before buying
-// (German civil code, section 476(2)); without it, two years (docs/quote-request-brief.md, section 3a).
-const SHOP_REPLY_DE =
-  "Client en Allemagne : demande-lui d'écrire aussi, sur une ligne à part : « Ich bin damit einverstanden, dass die gesetzliche Gewährleistung ein Jahr beträgt. » Sans cette phrase, sa garantie est de deux ans.";
 // Parcels to these countries: packaging rules the shop has to meet first (docs/quote-request-brief.md, section 5).
 const SHOP_PACKAGING = {
   DE: "Livraison en Allemagne : avant d'y envoyer un colis, la loi allemande demande de s'enregistrer et de payer pour le recyclage des emballages. Sans cette formalité : livrer soi-même en reprenant les couvertures et les emballages, ou proposer au client de venir chercher l'objet.",
@@ -179,8 +175,7 @@ ${r.message ? `<p style="margin:16px 0 4px;color:#78716c">Message :</p><p style=
 <p style="margin:20px 0 4px;font-weight:bold">Ta réponse</p>
 <p style="margin:0 0 4px">${esc(SHOP_REPLY_INTRO)}</p>
 <ul style="margin:0;padding-left:20px">${SHOP_REPLY.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ul>
-${r.country === "DE" ? `<p style="margin:8px 0 0">${esc(SHOP_REPLY_DE)}</p>
-` : ""}${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
+${packaging ? `<p style="margin:8px 0 0">${esc(packaging)}</p>
 ` : ""}<p style="margin:20px 0 4px;font-weight:bold">Et ensuite</p>
 <ol style="margin:0;padding-left:20px">${SHOP_STEPS.map((s) => `<li style="margin:0 0 4px">${esc(s)}</li>`).join("")}</ol>
 <p style="margin:24px 0 0;color:#78716c;font-size:13px">Répondre à cet e-mail écrit aussi directement à ${esc(r.name)} (${esc(r.email)}).${r.id ? ` Référence : ${esc(r.id)}` : ""}</p>
@@ -204,7 +199,6 @@ ${r.country === "DE" ? `<p style="margin:8px 0 0">${esc(SHOP_REPLY_DE)}</p>
     "Ta réponse :",
     SHOP_REPLY_INTRO,
     ...SHOP_REPLY.map((s) => `- ${s}`),
-    ...(r.country === "DE" ? [SHOP_REPLY_DE] : []),
     "",
     ...(packaging ? [packaging, ""] : []),
     "Et ensuite :",
@@ -225,8 +219,8 @@ const VISITOR = {
     delivery: "Livraison vers :",
     next: "La livraison n'est pas toujours possible : nous étudions chaque demande au cas par cas et vous répondons par e-mail dans les 5 jours ouvrables (plus tard pendant nos fermetures), avec un prix ou pour chercher une solution ensemble.",
     onSale: "Tant que la vente n'est pas conclue, les objets restent en vente, au magasin comme sur le site.",
-    reply: "Pour compléter votre demande, il suffit de répondre à cet e-mail.",
-    attached: "En pièces jointes : nos conditions de vente (livraison, droit de rétractation, garantie) et la notice officielle de l'Union européenne sur la garantie légale.",
+    reply: "Une question, une précision ? Répondez simplement à cet e-mail.",
+    attached: "Vous trouverez en pièces jointes nos conditions de vente et la notice européenne sur la garantie légale.",
     bye: "À bientôt,",
   },
   en: {
@@ -237,8 +231,8 @@ const VISITOR = {
     delivery: "Delivery to:",
     next: "Delivery is not always possible: we look at each request individually and will reply by email within 5 working days (later when we are closed), with a price or to look for a solution together.",
     onSale: "Until the sale is agreed, the pieces stay on sale, in the shop and on the site.",
-    reply: "To add anything to your request, simply reply to this email.",
-    attached: "Attached: our terms of sale (delivery, right of withdrawal, guarantee) and the official European Union notice on the legal guarantee.",
+    reply: "A question, or something to add? Just reply to this email.",
+    attached: "Attached are our terms of sale and the European notice on the legal guarantee.",
     bye: "Best wishes,",
   },
   nl: {
@@ -249,8 +243,8 @@ const VISITOR = {
     delivery: "Levering naar:",
     next: "Levering is niet altijd mogelijk: we bekijken elke aanvraag apart en antwoorden je per e-mail binnen 5 werkdagen (later tijdens onze sluitingsperiodes), met een prijs of om samen een oplossing te zoeken.",
     onSale: "Zolang de verkoop niet rond is, blijven de objecten te koop, in de winkel en op de site.",
-    reply: "Wil je nog iets toevoegen? Antwoord gewoon op deze e-mail.",
-    attached: "In bijlage: onze verkoopvoorwaarden (levering, herroepingsrecht, garantie) en de officiële kennisgeving van de Europese Unie over de wettelijke garantie.",
+    reply: "Een vraag, of wil je iets toevoegen? Antwoord gewoon op deze e-mail.",
+    attached: "In bijlage vind je onze verkoopvoorwaarden en de Europese kennisgeving over de wettelijke garantie.",
     bye: "Tot binnenkort,",
   },
   de: {
@@ -261,8 +255,8 @@ const VISITOR = {
     delivery: "Lieferung nach:",
     next: "Eine Lieferung ist nicht immer möglich: Wir prüfen jede Anfrage einzeln und antworten Ihnen per E-Mail innerhalb von 5 Werktagen (später, wenn wir geschlossen haben), mit einem Preis oder um gemeinsam eine Lösung zu finden.",
     onSale: "Solange der Kauf nicht abgeschlossen ist, bleiben die Objekte zum Verkauf, im Laden wie auf der Website.",
-    reply: "Möchten Sie etwas ergänzen? Antworten Sie einfach auf diese E-Mail.",
-    attached: "Im Anhang: unsere Verkaufsbedingungen (Lieferung, Widerrufsrecht, Gewährleistung) und die offizielle Mitteilung der Europäischen Union über das gesetzliche Gewährleistungsrecht.",
+    reply: "Eine Frage oder eine Ergänzung? Antworten Sie einfach auf diese E-Mail.",
+    attached: "Im Anhang finden Sie unsere Verkaufsbedingungen und die europäische Mitteilung über die gesetzliche Gewährleistung.",
     bye: "Bis bald,",
   },
 };

@@ -8,12 +8,24 @@ same traps.
 
 ---
 
+## 2026-12-23
+- **Germany: two years, like France** (Harold). One year for a German consumer holds only if they accept it in a
+  sentence of their own before buying (BGB §476(2)); the request email gave the shop that German sentence to ask for.
+  It added a step in a language nobody at the shop speaks, and a missed sentence meant two years anyway. Now the
+  terms say two years for France and Germany (four languages, PDFs rebuilt), the shop's email has no German sentence,
+  and the shop's sign says so too.
+- **Card buttons:** "Demander un devis" filled dark, "Voir l'objet" its outline (Harold: the two looked too alike).
+- **The visitor's copy:** "Pour compléter votre demande" read as if the request were unfinished; now "Une question,
+  une précision ? Répondez simplement à cet e-mail." The attachments line is shorter but stays: it tells the customer
+  the two PDFs are the terms and the EU notice, which the shop must give before the sale.
+
 ## 2026-12-22
 - **No pre-written quote any more** (Harold). The request email to the shop held an "Écrire le devis" button (a
   `mailto:` link of 2,000 to 2,500 characters) and the quote text in the customer's language (`quote/reply.js`).
   Harold: simpler for his mum to write each answer herself. The email now lists what the answer must say, the
   points the terms of sale promise a quote holds (delivery price and total, time, known defects), plus, for an
-  address in Germany, the German sentence that accepts the one-year guarantee (without it, two years: BGB §476(2)).
+  address in Germany, the German sentence that accepts the one-year guarantee (without it, two years: BGB §476(2);
+  dropped on 2026-12-23, see that day).
   The company details (CSA 2:20) the pre-written quote carried now belong in the shop's Gmail signature.
 - **First and last name in two fields** on `/demande/`, so the shop knows which is the surname for the invoice.
 - **"Voir l'objet" button** on catalogue cards, above "Demander un devis", stacked: side by side the texts wrap.
@@ -63,7 +75,8 @@ Code civil art. 1649quater §1).
 
 **Decision.** One year in the terms, in the quote, and in the shop on a sign and the receipt or invoice. Two exceptions, by
 delivery country, in `quote/reply.js`: France gets two years (no shorter period there for second-hand goods), and a customer
-in Germany accepts the one year in a sentence of its own (BGB §476(2)). New pieces: two years.
+in Germany accepts the one year in a sentence of its own (BGB §476(2)). New pieces: two years. (Since 2026-12-23 Germany has
+two years like France, and `quote/reply.js` is gone: see those days.)
 
 **Worth knowing.** The EU notice stays as it is: it already says second-hand goods can have a shorter period.
 
